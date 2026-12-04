@@ -1,13 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="36 28 168 196" class="figure2" data-action="chest-opener" data-view="front">
   <ellipse cx="120" cy="216" rx="58" ry="6.5" fill="#EDEFEA"/>
-  <path d="M58 126Q89 103 120 96" fill="none" stroke="#5E8C27" stroke-width="7.2" stroke-linecap="round"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
-    values="M58 126Q89 103 120 96;M62 116Q91 98 120 96;M62 116Q91 98 120 96;M58 126Q89 103 120 96" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/></path>
-      <path d="M58 126Q89 103 120 96" fill="none" stroke="#7FB33A" stroke-width="4.2" stroke-linecap="round"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
-    values="M58 126Q89 103 120 96;M62 116Q91 98 120 96;M62 116Q91 98 120 96;M58 126Q89 103 120 96" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/></path><path d="M182 126Q151 103 120 96" fill="none" stroke="#5E8C27" stroke-width="7.2" stroke-linecap="round"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
-    values="M182 126Q151 103 120 96;M178 116Q149 98 120 96;M178 116Q149 98 120 96;M182 126Q151 103 120 96" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/></path>
-      <path d="M182 126Q151 103 120 96" fill="none" stroke="#7FB33A" stroke-width="4.2" stroke-linecap="round"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
-    values="M182 126Q151 103 120 96;M178 116Q149 98 120 96;M178 116Q149 98 120 96;M182 126Q151 103 120 96" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/></path>
+  <path d="M66 128Q93 118 120 124" fill="none" stroke="#5E8C27" stroke-width="7.2" stroke-linecap="round"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
+    values="M66 128Q93 118 120 124;M60 112Q90 110 120 124;M60 112Q90 110 120 124;M66 128Q93 118 120 124" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/></path>
+      <path d="M66 128Q93 118 120 124" fill="none" stroke="#7FB33A" stroke-width="4.2" stroke-linecap="round"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
+    values="M66 128Q93 118 120 124;M60 112Q90 110 120 124;M60 112Q90 110 120 124;M66 128Q93 118 120 124" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/></path><path d="M174 128Q147 118 120 124" fill="none" stroke="#5E8C27" stroke-width="7.2" stroke-linecap="round"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
+    values="M174 128Q147 118 120 124;M180 112Q150 110 120 124;M180 112Q150 110 120 124;M174 128Q147 118 120 124" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/></path>
+      <path d="M174 128Q147 118 120 124" fill="none" stroke="#7FB33A" stroke-width="4.2" stroke-linecap="round"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
+    values="M174 128Q147 118 120 124;M180 112Q150 110 120 124;M180 112Q150 110 120 124;M174 128Q147 118 120 124" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/></path>
   <rect x="83" y="100" width="74" height="62" rx="14" fill="#E9EEF2" stroke="#C9D3DB" stroke-width="2"/><line x1="76" y1="176" x2="76" y2="212" stroke="#C9D3DB" stroke-width="7" stroke-linecap="round"/><line x1="164" y1="176" x2="164" y2="212" stroke="#C9D3DB" stroke-width="7" stroke-linecap="round"/><line x1="88" y1="176" x2="88" y2="212" stroke="#C9D3DB" stroke-width="7" stroke-linecap="round"/><line x1="152" y1="176" x2="152" y2="212" stroke="#C9D3DB" stroke-width="7" stroke-linecap="round"/>
+  <rect x="66" y="162" width="108" height="14" rx="7" fill="#E9EEF2" stroke="#C9D3DB" stroke-width="2"/>
+    <rect x="74" y="167" width="92" height="5" rx="2.5" fill="#F2F6F9"/>
   <g>
       <line x1="98" y1="166" x2="100" y2="190" stroke="#FFD3AE" stroke-width="27" stroke-linecap="round"/>
       <circle cx="100" cy="190" r="10.5" fill="#FFD3AE"/>
@@ -21,8 +23,6 @@
       <ellipse cx="140" cy="216" rx="12.5" ry="6.2" fill="#454545"/>
       <path d="M128 217.4 q12 4 24 0" fill="none" stroke="#EFEFEF" stroke-width="2.4" stroke-linecap="round"/>
     </g>
-  <rect x="66" y="162" width="108" height="14" rx="7" fill="#E9EEF2" stroke="#C9D3DB" stroke-width="2"/>
-    <rect x="74" y="167" width="92" height="5" rx="2.5" fill="#F2F6F9"/>
   <rect x="90" y="148" width="60" height="26" rx="12" fill="#3E4A3D"/>
     <path d="M92 150 Q120 155 148 150" fill="none" stroke="#55624F" stroke-width="2.2"/>
   <path d="M94 96 Q94 88 104 88 L136 88 Q146 88 146 96 L148 148 Q148 164 130 164 L110 164 Q92 164 92 148 Z" fill="#C3D6E4"/>
@@ -39,23 +39,23 @@
     <path d="M115 72 q5 4 10 0" stroke="#C4675A" stroke-width="2.2" fill="none" stroke-linecap="round"/>
   <g>
       <circle cx="94" cy="98" r="13.2" fill="#C3D6E4"/>
-      <path d="M94 98L72 112L58 126" fill="none" stroke="#EFB58A" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".4"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
-    values="M94 98L72 112L58 126;M94 98L73.8 107.5L62 116;M94 98L73.8 107.5L62 116;M94 98L72 112L58 126" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/></path>
-      <path d="M94 98L72 112L58 126" fill="none" stroke="#FFD3AE" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
-    values="M94 98L72 112L58 126;M94 98L73.8 107.5L62 116;M94 98L73.8 107.5L62 116;M94 98L72 112L58 126" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/></path>
-      <circle cx="58" cy="126" r="8.6" fill="#FFD3AE" stroke="#EFB58A" stroke-width="1.5" stroke-opacity=".3">
-        <animate attributeName="cx" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1" values="58;62;62;58" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/>
-        <animate attributeName="cy" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1" values="126;116;116;126" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/>
+      <path d="M94 98L74 118L66 128" fill="none" stroke="#EFB58A" stroke-width="23" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".4"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
+    values="M94 98L74 118L66 128;M94 98L71.3 110.8L60 112;M94 98L71.3 110.8L60 112;M94 98L74 118L66 128" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/></path>
+      <path d="M94 98L74 118L66 128" fill="none" stroke="#FFD3AE" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
+    values="M94 98L74 118L66 128;M94 98L71.3 110.8L60 112;M94 98L71.3 110.8L60 112;M94 98L74 118L66 128" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/></path>
+      <circle cx="66" cy="128" r="7.8" fill="#FFD3AE" stroke="#EFB58A" stroke-width="1.5" stroke-opacity=".3">
+        <animate attributeName="cx" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1" values="66;60;60;66" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/>
+        <animate attributeName="cy" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1" values="128;112;112;128" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/>
       </circle>
     </g><g>
       <circle cx="146" cy="98" r="13.2" fill="#C3D6E4"/>
-      <path d="M146 98L168 112L182 126" fill="none" stroke="#EFB58A" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".4"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
-    values="M146 98L168 112L182 126;M146 98L166.2 107.5L178 116;M146 98L166.2 107.5L178 116;M146 98L168 112L182 126" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/></path>
-      <path d="M146 98L168 112L182 126" fill="none" stroke="#FFD3AE" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
-    values="M146 98L168 112L182 126;M146 98L166.2 107.5L178 116;M146 98L166.2 107.5L178 116;M146 98L168 112L182 126" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/></path>
-      <circle cx="182" cy="126" r="8.6" fill="#FFD3AE" stroke="#EFB58A" stroke-width="1.5" stroke-opacity=".3">
-        <animate attributeName="cx" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1" values="182;178;178;182" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/>
-        <animate attributeName="cy" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1" values="126;116;116;126" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/>
+      <path d="M146 98L166 118L174 128" fill="none" stroke="#EFB58A" stroke-width="23" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".4"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
+    values="M146 98L166 118L174 128;M146 98L168.7 110.8L180 112;M146 98L168.7 110.8L180 112;M146 98L166 118L174 128" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/></path>
+      <path d="M146 98L166 118L174 128" fill="none" stroke="#FFD3AE" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
+    values="M146 98L166 118L174 128;M146 98L168.7 110.8L180 112;M146 98L168.7 110.8L180 112;M146 98L166 118L174 128" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/></path>
+      <circle cx="174" cy="128" r="7.8" fill="#FFD3AE" stroke="#EFB58A" stroke-width="1.5" stroke-opacity=".3">
+        <animate attributeName="cx" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1" values="174;180;180;174" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/>
+        <animate attributeName="cy" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1" values="128;112;112;128" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/>
       </circle>
     </g>
 </svg>

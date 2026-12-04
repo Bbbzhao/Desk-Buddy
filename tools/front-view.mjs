@@ -17,18 +17,18 @@ const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 
 // mv：峰值时手相对静止位置移动多少（左臂自动镜像）
 const POSES = {
-  'seated-press': { L: { e: [78, 122], h: [62, 108] }, R: { e: [162, 122], h: [178, 108] }, anchor: [120, 96], mv: [-8, 2], behind: 1 },
-  'seated-row': { L: { e: [76, 132], h: [64, 142] }, R: { e: [164, 132], h: [176, 142] }, anchor: [120, 190], mv: [14, -6] },
-  'seated-crunch': { L: { e: [80, 106], h: [98, 86] }, R: { e: [160, 106], h: [142, 86] }, anchor: [120, 158], mv: [-4, 10] },
-  'seated-fly': { L: { e: [58, 112], h: [42, 104] }, R: { e: [182, 112], h: [198, 104] }, anchor: [120, 96], mv: [-30, 0], behind: 1 },
-  'straight-pulldown': { L: { e: [90, 104], h: [106, 76] }, R: { e: [150, 104], h: [134, 76] }, anchor: [120, 56], mv: [4, 18] },
-  'shoulder-press': { L: { e: [88, 96], h: [94, 68] }, R: { e: [152, 96], h: [146, 68] }, anchor: [120, 232], mv: [2, -16], stand: 1 },
-  'lateral-raise': { L: { e: [72, 116], h: [60, 134] }, R: { e: [168, 116], h: [180, 134] }, anchor: [120, 232], mv: [-4, -34], stand: 1 },
-  'external-rotation': { L: { e: [82, 118], h: [66, 132] }, R: { e: [158, 118], h: [174, 132] }, anchor: [120, 138], mv: [10, -14] },
-  'seated-curl': { L: { e: [80, 132], h: [82, 152] }, R: { e: [160, 132], h: [158, 152] }, anchor: [120, 158], mv: [2, -30] },
-  'seated-triceps': { L: { e: [78, 104], h: [94, 86] }, R: { e: [162, 104], h: [146, 86] }, anchor: [120, 96], mv: [2, -12], behind: 1 },
-  'seated-antirotation': { L: { e: [92, 120], h: [106, 126] }, R: { e: [148, 120], h: [134, 126] }, anchor: [188, 124], mv: [-14, -2] },
-  'chest-opener': { L: { e: [72, 112], h: [58, 126] }, R: { e: [168, 112], h: [182, 126] }, anchor: [120, 96], mv: [-4, -10], behind: 1 }
+  'seated-press':      { L: { e: [74, 120], h: [64, 106] },  R: { e: [166, 120], h: [176, 106] }, anchor: [120, 116], mv: [-24, -6], behind: 1 },
+  'seated-row':        { L: { e: [76, 128], h: [64, 140] },  R: { e: [164, 128], h: [176, 140] }, anchor: [120, 150], mv: [-22, -10] },
+  'seated-crunch':     { L: { e: [80, 112], h: [100, 96] },  R: { e: [160, 112], h: [140, 96] },  anchor: [120, 150], mv: [0, 8] },
+  'seated-fly':        { L: { e: [72, 118], h: [46, 100] },  R: { e: [168, 118], h: [194, 100] }, anchor: [120, 116], mv: [-50, 4], behind: 1 },
+  'straight-pulldown': { L: { e: [80, 108], h: [80, 54] },   R: { e: [160, 108], h: [160, 54] },  anchor: [120, 60],  mv: [-14, 30] },
+  'shoulder-press':    { L: { e: [84, 100], h: [78, 56] },   R: { e: [156, 100], h: [162, 56] },  anchor: [120, 150], mv: [8, -16], stand: 1 },
+  'lateral-raise':     { L: { e: [72, 120], h: [58, 134] },  R: { e: [168, 120], h: [182, 134] }, anchor: [120, 150], mv: [-2, -34], stand: 1 },
+  'external-rotation': { L: { e: [78, 124], h: [70, 132] },  R: { e: [162, 124], h: [170, 132] }, anchor: [120, 126], mv: [14, -8] },
+  'seated-curl':       { L: { e: [78, 130], h: [76, 150] },  R: { e: [162, 130], h: [164, 150] }, anchor: [120, 156], mv: [4, -26] },
+  'seated-triceps':    { L: { e: [80, 108], h: [88, 92] },   R: { e: [160, 108], h: [152, 92] },  anchor: [120, 120], mv: [4, -12], behind: 1 },
+  'seated-antirotation': { L: { e: [88, 122], h: [96, 124] }, R: { e: [152, 122], h: [144, 124] }, anchor: [186, 126], mv: [6, -4] },
+  'chest-opener':      { L: { e: [74, 118], h: [66, 128] },  R: { e: [166, 118], h: [174, 128] }, anchor: [120, 124], mv: [6, -16], behind: 1 }
 };
 
 // 圆头粗线：统一成一条 path，方便逐帧改 d
@@ -61,9 +61,9 @@ function figure(act, view) {
     const d1 = `M${r(sh[0])} ${r(sh[1])}L${r(e1[0])} ${r(e1[1])}L${r(h1[0])} ${r(h1[1])}`;
     return `<g>
       <circle cx="${sh[0]}" cy="${sh[1]}" r="13.2" fill="${C.shirt}"/>
-      <path d="${d0}" fill="none" stroke="${C.skinDeep}" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".4">${ANIM(d0, d1)}</path>
-      <path d="${d0}" fill="none" stroke="${C.skin}" stroke-width="23" stroke-linecap="round" stroke-linejoin="round">${ANIM(d0, d1)}</path>
-      <circle cx="${h0[0]}" cy="${h0[1]}" r="8.6" fill="${C.skin}" stroke="${C.skinDeep}" stroke-width="1.5" stroke-opacity=".3">
+      <path d="${d0}" fill="none" stroke="${C.skinDeep}" stroke-width="23" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".4">${ANIM(d0, d1)}</path>
+      <path d="${d0}" fill="none" stroke="${C.skin}" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">${ANIM(d0, d1)}</path>
+      <circle cx="${h0[0]}" cy="${h0[1]}" r="7.8" fill="${C.skin}" stroke="${C.skinDeep}" stroke-width="1.5" stroke-opacity=".3">
         <animate attributeName="cx" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1" values="${h0[0]};${h1[0]};${h1[0]};${h0[0]}" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/>
         <animate attributeName="cy" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1" values="${h0[1]};${h1[1]};${h1[1]};${h0[1]}" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/>
       </circle>
@@ -128,8 +128,8 @@ function figure(act, view) {
   <ellipse cx="120" cy="216" rx="58" ry="6.5" fill="${C.shadow}"/>
   ${band}
   ${stand ? '' : chairBack}${stand ? '' : chairLegs}
-  ${leg(-1)}${leg(1)}
   ${stand ? '' : seat}
+  ${leg(-1)}${leg(1)}
   ${shorts}
   <path d="${torso}" fill="${C.shirt}"/>
   <rect x="112" y="80" width="16" height="14" fill="${C.skin}"/>
@@ -138,9 +138,27 @@ function figure(act, view) {
 </svg>`;
 }
 
+
+function checkOverlap(id, p) {
+  const over = [];
+  for (const [tag, mvk] of [['rest', [0, 0]], ['peak', p.mv]]) {
+    const L = [p.L.h[0] + mvk[0] * -1, p.L.h[1] + mvk[1]];
+    const R = [p.R.h[0] + mvk[0] * 1, p.R.h[1] + mvk[1]];
+    const d = Math.hypot(L[0] - R[0], L[1] - R[1]);
+    if (d < 36) over.push(`${tag} 双手距离 ${d.toFixed(1)}`);
+    for (const [nm, q] of [['L', L], ['R', R]]) {
+      const dh = Math.hypot(q[0] - 120, q[1] - 62);
+      if (dh < 33) over.push(`${tag} ${nm} 手压脸 ${dh.toFixed(1)}`);
+    }
+  }
+  return over;
+}
+
 mkdirSync(OUT, { recursive: true });
 let n = 0;
 for (const id of Object.keys(POSES)) {
+  const bad = checkOverlap(id, POSES[id]);
+  if (bad.length) console.warn('  !', id, bad.join(' / '));
   for (const v of ['front', 'back']) {
     writeFileSync(new URL(`${id}-${v}.svg`, OUT), figure(id, v));
     n++;

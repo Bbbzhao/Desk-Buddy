@@ -127,9 +127,9 @@ function figure(act, view) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="36 28 168 196" class="figure2" data-action="${act}" data-view="${view}">
   <ellipse cx="120" cy="216" rx="58" ry="6.5" fill="${C.shadow}"/>
   ${band}
-  ${chairBack}${chairLegs}
+  ${stand ? '' : chairBack}${stand ? '' : chairLegs}
   ${leg(-1)}${leg(1)}
-  ${seat}
+  ${stand ? '' : seat}
   ${shorts}
   <path d="${torso}" fill="${C.shirt}"/>
   <rect x="112" y="80" width="16" height="14" fill="${C.skin}"/>

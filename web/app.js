@@ -1,4 +1,6 @@
 // 久坐搭子 · 前端（原生 JS，无构建、无依赖）
+import { bodyMapSVG } from '/assets/bodymap.js';
+
 const app = document.getElementById('app');
 const tabsEl = document.getElementById('tabs');
 const toastEl = document.getElementById('toast');
@@ -17,6 +19,78 @@ const GROUP_LABEL = {
 let S = null;
 let busy = false;
 const svgCache = new Map();
+const mapCache = new Map();
+
+const MAP_FILL = { primary: '#FF4B4B', secondary: '#FFC800' };
+
+// 动作 → 人体图（主练红、协同黄）。按 id+尺寸缓存，避免每次轮询都重画。
+// 动作 → 人体图（主练红、协同黄）。正/背面各一张，只出有肌肉的那几面。
+const FRONT_MUSCLES = new Set(['chest', 'abs', 'obliques', 'front-delts', 'biceps', 'forearms', 'quads', 'shins']);
+
+function actMaps(a, size) {
+  if (!a || !a.body) return '';
+  const key = `${a.id}|${size}|duo`;
+  if (mapCache.has(key)) return mapCache.get(key);
+  const all = [...(a.body.primary || []), ...(a.body.secondary || [])];
+  const sides = [];
+  if (all.some((s) => FRONT_MUSCLES.has(s))) sides.push('front');
+  if (all.some((s) => !FRONT_MUSCLES.has(s))) sides.push('back');
+  if (!sides.length) sides.push(a.body.view || 'front');
+  const html = sides
+    .map((view) => {
+      const colors = {};
+      for (const s of a.body.secondary || []) if (FRONT_MUSCLES.has(s) === (view === 'front')) colors[s] = MAP_FILL.secondary;
+      for (const s of a.body.primary || []) if (FRONT_MUSCLES.has(s) === (view === 'front')) colors[s] = MAP_FILL.primary;
+      return bodyMapSVG({ view, colors, size });
+    })
+    .join('');
+  mapCache.set(key, html);
+  return html;
+}
+
+function actMap(a, size) {
+  if (!a || !a.body) return '';
+  const key = `${a.id}|${size}|${a.body.view}`;
+  if (mapCache.has(key)) return mapCache.get(key);
+  const colors = {};
+  for (const s of a.body.secondary || []) colors[s] = MAP_FILL.secondary;
+  for (const s of a.body.primary || []) colors[s] = MAP_FILL.primary;
+  const svg = bodyMapSVG({ view: a.body.view || 'front', colors, size });
+  mapCache.set(key, svg);
+  return svg;
+}
+
+// 看板用：把按肌群分的训练量摊到人体图的每块肌肉上，1–5 档
+const GROUP_MUSCLES = {
+  chest: ['chest'],
+  back: ['lats', 'traps'],
+  shoulder: ['front-delts', 'rear-delts'],
+  core: ['abs', 'obliques'],
+  arm: ['biceps', 'triceps', 'forearms'],
+};
+
+function heatBody(size = 128) {
+  const max = Math.max(1, ...Object.values(S.heat || {}));
+  const front = {};
+  const back = {};
+  const frontSet = new Set(['chest', 'abs', 'obliques', 'front-delts', 'biceps', 'forearms', 'quads', 'shins']);
+  for (const [g, v] of Object.entries(S.heat || {})) {
+    const level = v > 0 ? Math.max(1, Math.ceil((v / max) * 5)) : 0;
+    for (const slug of GROUP_MUSCLES[g] || []) {
+      if (frontSet.has(slug)) front[slug] = level;
+      else back[slug] = level;
+    }
+  }
+  const has = max > 1 || Object.values(S.heat || {}).some((v) => v > 0);
+  if (!has) return `<div class="empty-heat">还没有数据。做完第一组，这里就会亮起来。</div>`;
+  return `<div class="heatbody">
+    ${bodyMapSVG({ view: 'front', heat: front, size })}
+    ${bodyMapSVG({ view: 'back', heat: back, size })}
+  </div>
+  <div class="heatlegend"><span>少</span>
+    ${['#C4ECA2', '#8FDD4A', '#58CC02', '#2FA300'].map((c) => `<i style="background:${c}"></i>`).join('')}
+    <span>多</span></div>`;
+}
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -237,6 +311,7 @@ function pageLibrary() {
             ${a.secondary.map((m) => `<span class="tag s">${esc(m)}</span>`).join('')}
           </div>
         </div>
+        <div class="lib-map">${actMaps(a, 88)}</div>
       </div>
       <div class="sectlabel">发力要点</div>
       <ul class="list">${a.cues.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
@@ -289,6 +364,7 @@ function pageBoard() {
   </div>
   <div class="card">
     <div class="sectlabel" style="margin-top:0">近 30 天肌群分布</div>
+    ${heatBody()}
     ${heat}
   </div>
   <div class="card">

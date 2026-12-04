@@ -374,3 +374,12 @@ body { display: flex; flex-direction: column; }
   .ring { width: 96px; height: 96px; }
   .statgrid { gap: 8px; }
 }
+
+/* 肌群人体图 */
+.bodymap { display: block; }
+.act-map { flex: none; display: flex; align-items: center; justify-content: center; }
+.lib-map { flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 10px; background: #F6F8F4; border-radius: 16px; }
+.heatbody { display: flex; gap: 16px; justify-content: center; padding: 4px 0 10px; }
+.heatlegend { display: flex; gap: 6px; align-items: center; justify-content: center; font-size: 11px; color: #9A9A9A; padding-bottom: 4px; }
+.heatlegend i { width: 16px; height: 8px; border-radius: 4px; display: block; }
+.empty-heat { text-align: center; color: #A6A6A6; font-size: 13px; padding: 18px 0 20px; }

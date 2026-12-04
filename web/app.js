@@ -18,6 +18,10 @@ const GROUP_LABEL = {
 
 let S = null;
 let busy = false;
+let calYm = null;      // 月历当前显示的月份 YYYY-MM
+let calFocus = null;   // 点中的那一天
+let swapSlot = -1;     // 正在换动作的槽位，-1 = 没开
+const calCache = new Map();
 const svgCache = new Map();
 const mapCache = new Map();
 
@@ -134,6 +138,7 @@ async function refresh() {
   try {
     const res = await fetch('/api/state', { cache: 'no-store' });
     S = await res.json();
+    calCache.clear();
     await loadSvgs();
     if (S) render();
   } catch {
@@ -168,6 +173,7 @@ function render() {
   else app.innerHTML = pageSettings();
 
   mountSvgs();
+  if (r === 'board') fillCalendar();
 }
 
 function mountSvgs() {
@@ -199,6 +205,30 @@ function topbar() {
 
 const WD = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
+function swapSheet(d) {
+  if (swapSlot < 0 || !d || !d.actions[swapSlot]) return '';
+  const cur = d.actions[swapSlot];
+  const used = new Set(d.actions.filter((_, i) => i !== swapSlot).map((a) => a.id));
+  const list = S.actions
+    .filter((a) => !used.has(a.id))
+    .map((a) => `<button class="swaprow ${a.id === cur.id ? 'cur' : ''}" data-act="swap-pick" data-id="${a.id}">
+      <span class="swaprow-name">${esc(a.name)}${a.id === cur.id ? ' (现在这个)' : ''}</span>
+      <span class="swaprow-meta">${esc(a.groupLabel)} · ${a.reps} 个 × ${a.sets} 组</span>
+    </button>`).join('');
+  return `<div class="sheet-wrap">
+    <div class="sheet-scrim" data-act="swap-close"></div>
+    <div class="sheet">
+      <div class="sheet-bar"></div>
+      <div class="sheet-head">
+        <b>换掉「${esc(cur.name)}」</b>
+        <button class="sheet-x" data-act="swap-close">✕</button>
+      </div>
+      <div class="sheet-sub">换成库里别的动作，今天的次数和组数不变。</div>
+      <div class="sheet-list">${list}</div>
+    </div>
+  </div>`;
+}
+
 function pageToday() {
   const d = S.day;
   if (!d.active) return topbar() + restCard(d);
@@ -219,13 +249,13 @@ function pageToday() {
     </div>`;
   }).join('');
 
-  const acts = d.actions.map((a) => {
+  const acts = d.actions.map((a, idx) => {
     const dots = Array.from({ length: a.sets }, (_, i) => `<i class="dot ${i < a.setsDone ? 'on' : ''}"></i>`).join('');
     const full = a.setsDone >= a.sets;
     return `<div class="act">
       <div class="act-fig" data-svg="${a.id}"></div>
       <div class="act-main">
-        <div class="act-name">${esc(a.name)} <span class="tag p">${esc(a.groupLabel)}</span></div>
+        <div class="act-name">${esc(a.name)} <span class="tag p">${esc(a.groupLabel)}</span>${a.setsDone === 0 ? `<button class="swapbtn" data-act="swap" data-slot="${idx}">换</button>` : ''}</div>
         <div class="act-muscle">${esc(a.primary.join('、'))} · 每组 ${a.reps} 个 × ${a.sets} 组</div>
         <div class="act-row">
           <div class="dots">${dots}<span class="dot-note">${a.setsDone}/${a.sets} 组</span></div>
@@ -278,7 +308,8 @@ function pageToday() {
   <div style="margin-top:14px">${primary}</div>
   ${subs}
   ${undo}
-  <div class="hint">${allDone ? '明天同一时间见' : (curWave && d.nowMinutes > curWave.minutes ? `第 ${curWave.index} 波 ${curWave.time} 已经到点了，做完点上面` : `下一波 ${curWave ? curWave.time : '—'}，会弹在屏幕右下角`)}</div>`;
+  <div class="hint">${allDone ? '明天同一时间见' : (curWave && d.nowMinutes > curWave.minutes ? `第 ${curWave.index} 波 ${curWave.time} 已经到点了，做完点上面` : `下一波 ${curWave ? curWave.time : '—'}，会弹在屏幕右下角`)}</div>
+  ${swapSheet(d)}`;
 }
 
 function restCard(d) {
@@ -323,6 +354,67 @@ function pageLibrary() {
   <div class="hint">红色是主发力肌，黄色是协同肌</div>`;
 }
 
+function calTitle() {
+  const ym = calYm || (S?.today || '').slice(0, 7);
+  const [y, m] = ym.split('-');
+  return `${y} 年 ${Number(m)} 月`;
+}
+
+async function fillCalendar() {
+  if (!calYm) calYm = (S?.today || '').slice(0, 7);
+  const month = calYm;
+  let data = calCache.get(month);
+  if (!data) {
+    data = await api(`/api/calendar?month=${month}`);
+    calCache.set(month, data);
+  }
+  const box = document.getElementById('cal');
+  if (!box || !data || !data.days) return;
+  box.innerHTML = calInner(data);
+}
+
+const CAL_LEGEND = [
+  ['full', '三波做完'],
+  ['qualified', '差一波'],
+  ['half', '做了一波'],
+  ['miss', '没做'],
+  ['rest', '休息'],
+];
+
+function calInner(data) {
+  const cells = data.days.map((d) => {
+    const cls = d.status === 'today' ? 'today' : d.status;
+    const tip = d.status === 'future' || d.status === 'before'
+      ? `${d.date}`
+      : `${d.date} · ${d.wavesDone}/${d.wavesTotal} 波 · ${d.reps} 次`;
+    return `<button class="cal-d ${cls} ${calFocus === d.date ? 'focus' : ''}" data-act="cal-day"
+      data-date="${d.date}" title="${tip}">${d.day}</button>`;
+  }).join('');
+
+  // 每月 1 号前面补空格，让周一对齐
+  const lead = data.days.length ? data.days[0].wk : 0;
+  const blanks = Array.from({ length: lead }, () => '<span class="cal-d blank"></span>').join('');
+
+  const focus = calFocus
+    ? (() => {
+        const d = data.days.find((x) => x.date === calFocus);
+        if (!d) return '';
+        const [y, m, dd] = d.date.split('-');
+        const words = { full: '三波都做完了', qualified: '差一波，算达标', half: '做了一波', miss: '这天没动', rest: '休息日', before: '更早的记录没有', future: '还没到', today: '今天' };
+        return `<div class="cal-focus">${Number(m)} 月 ${Number(dd)} 日 · ${words[d.status] || ''}
+          ${d.reps ? ` · ${d.reps} 次` : ''}</div>`;
+      })()
+    : '<div class="cal-focus dim">点一天能看到当天的完成情况</div>';
+
+  const s = data.summary || {};
+  return `
+    <div class="cal-wk">${['一', '二', '三', '四', '五', '六', '日'].map((w) => `<span>${w}</span>`).join('')}</div>
+    <div class="cal-grid">${blanks}${cells}</div>
+    ${focus}
+    <div class="cal-sum">这个月练了 <b>${s.trained || 0}</b> 天 · <b>${s.reps || 0}</b> 次${s.full ? ` · 满勤 ${s.full} 天` : ''}</div>
+    <div class="cal-legend">${CAL_LEGEND.map(([k, t]) => `<i class="lg ${k}"></i>${t}`).join('')}</div>`;
+}
+
 function pageBoard() {
   const t = S.totals;
   const maxReps = Math.max(1, ...S.week.map((w) => w.target || 0));
@@ -353,6 +445,14 @@ function pageBoard() {
   <div class="card">
     <div class="sectlabel" style="margin-top:0">本周</div>
     <div class="weekrow">${week}</div>
+  </div>
+  <div class="card">
+    <div class="cal-head">
+      <button class="cal-nav" data-act="cal-prev" aria-label="上个月">‹</button>
+      <div class="cal-title">${calTitle()}</div>
+      <button class="cal-nav" data-act="cal-next" aria-label="下个月">›</button>
+    </div>
+    <div id="cal" class="cal-wrap"><div class="hint" style="padding:10px 0">正在算这个月…</div></div>
   </div>
   <div class="statgrid" style="margin-bottom:12px">
     <div class="stat"><b>${S.profile.streak}</b><span>连续天数</span></div>
@@ -499,6 +599,41 @@ app.addEventListener('click', async (ev) => {
     await api(`/api/wave/skip?wave=${el.dataset.wave}`);
     toast('这波跳过了，剩下的还能补');
     return refresh();
+  }
+  if (act === 'swap') {
+    swapSlot = Number(el.dataset.slot);
+    return render();
+  }
+  if (act === 'swap-close') {
+    swapSlot = -1;
+    return render();
+  }
+  if (act === 'swap-pick') {
+    const slot = swapSlot;
+    const r = await api('/api/swap', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ index: slot, actionId: el.dataset.id }),
+    });
+    swapSlot = -1;
+    if (r.error) { toast(r.error); return render(); }
+    toast('换好了');
+    return refresh();
+  }
+  if (act === 'cal-prev' || act === 'cal-next') {
+    const ym = calYm || (S ? S.today.slice(0, 7) : '');
+    const [y, m] = ym.split('-').map(Number);
+    const dt = new Date(y, m - 1 + (act === 'cal-next' ? 1 : -1), 1);
+    calYm = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+    calFocus = null;
+    return render();
+  }
+  if (act === 'cal-day') {
+    calFocus = calFocus === el.dataset.date ? null : el.dataset.date;
+    const box = document.getElementById('cal');
+    const data = calCache.get(calYm);
+    if (box && data) box.innerHTML = calInner(data);
+    return;
   }
   if (act === 'test-notify') {
     await api('/api/notify/test');

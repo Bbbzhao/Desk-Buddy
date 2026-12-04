@@ -48,6 +48,86 @@ function inLunch(nm, s) {
   return nm >= minutesOf(s.lunch[0]) && nm < minutesOf(s.lunch[1]);
 }
 
+
+// ---------------------------------------------------------------- 换动作 / 月历
+
+function handleSwap(body) {
+  const today = dateStr();
+  const day = buildDay(state, today);
+  const idx = Number(body.index);
+  const actionId = String(body.actionId || '');
+  if (!(idx >= 0 && idx < day.actions.length)) return { status: 400, body: { error: 'bad index' } };
+  if (!ACTION_MAP[actionId]) return { status: 400, body: { error: 'unknown action' } };
+  if (day.actions.some((a, i) => a.id === actionId && i !== idx)) {
+    return { status: 400, body: { error: '今天的安排里已经有这个动作了' } };
+  }
+  if (day.actions[idx].setsDone > 0) {
+    return { status: 400, body: { error: '这个动作已经开始了，明天再换吧' } };
+  }
+  state.swaps ||= {};
+  state.swaps[today] ||= {};
+  state.swaps[today][String(idx)] = actionId;
+  commit();
+  return { status: 200, body: { ok: true } };
+}
+
+// 一个月的日历：每天练没练、练到几成
+function monthCalendar(month) {
+  const m = /^(\d{4})-(\d{2})$/.exec(month || '');
+  if (!m) return { ok: false, error: 'bad month' };
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const days = new Date(y, mo, 0).getDate();
+  const today = dateStr();
+  const first = state.profile?.startDate || Object.keys(state.logs || {}).sort()[0] || today;
+  const out = [];
+  let trained = 0;
+  let reps = 0;
+  let full = 0;
+  let rest = 0;
+
+  for (let i = 1; i <= days; i += 1) {
+    const ds = `${month}-${String(i).padStart(2, '0')}`;
+    const wk = (new Date(y, mo - 1, i).getDay() + 6) % 7; // 0 = 周一
+    let status = 'future';
+    let d = null;
+
+    if (ds === today) {
+      d = buildDay(state, ds);
+      status = d.active ? 'today' : 'rest';
+    } else if (ds < today) {
+      if (ds < first) status = 'before';
+      else {
+        d = buildDay(state, ds, new Date(`${ds}T12:00:00`));
+        if (!d.active) { status = 'rest'; rest += 1; }
+        else if (d.wavesTotal && d.wavesDone >= d.wavesTotal) status = 'full';
+        else if (d.wavesTotal && d.wavesDone >= d.wavesTotal - 1) status = 'qualified';
+        else if (d.wavesDone >= 1) status = 'half';
+        else status = 'miss';
+      }
+    }
+
+    if (d) {
+      if (d.done.reps > 0) trained += 1;
+      if (status === 'full') full += 1;
+      reps += d.done.reps;
+    }
+
+    out.push({
+      date: ds,
+      day: i,
+      wk,
+      status,
+      reps: d ? d.done.reps : 0,
+      target: d ? d.target.reps : 0,
+      wavesDone: d ? d.wavesDone : 0,
+      wavesTotal: d ? d.wavesTotal : 0,
+    });
+  }
+
+  return { ok: true, month, today, days: out, summary: { trained, reps, full, rest } };
+}
+
 function snapshot(now = new Date()) {
   const today = dateStr(now);
   const s = state.settings;
@@ -390,6 +470,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (path === '/api/state') return sendJson(res, 200, snapshot());
+    if (path === '/api/calendar') return sendJson(res, 200, monthCalendar(q.month));
     if (path === '/api/ping') return sendJson(res, 200, { ok: true, at: new Date().toISOString() });
 
     if (path === '/api/checkin') return sendJson(res, ...Object.values(handleCheckin(q)));
@@ -403,6 +484,11 @@ const server = http.createServer(async (req, res) => {
     if (path === '/api/settings' && req.method === 'POST') {
       const body = await readBody(req);
       return sendJson(res, ...Object.values(handleSettings(body)));
+    }
+
+    if (path === '/api/swap' && req.method === 'POST') {
+      const body = await readBody(req);
+      return sendJson(res, ...Object.values(handleSwap(body)));
     }
 
     if (path === '/api/holidays/toggle' && req.method === 'POST') {

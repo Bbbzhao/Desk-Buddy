@@ -13,7 +13,7 @@ import { ACTIONS, SKELETON } from '../lib/actions.mjs';
 
 const D = Math.PI / 180;
 const OUT = new URL('../assets/svg/', import.meta.url);
-const G = SKELETON;
+const SK_DEFAULT = SKELETON;
 
 const C = {
   skin: '#FFD3AE',
@@ -94,6 +94,8 @@ const bone = (a, b, w, color) =>
 
 function build(action) {
   const { anim } = action;
+  const G = action.rig ? { ...SK_DEFAULT, ...action.rig } : SK_DEFAULT;
+  const standing = action.pose === 'standing';
   const hip = G.hip, sh = G.shoulder, head = G.head;
 
   const upperLen = len(sh, anim.rest.elbow);
@@ -190,7 +192,7 @@ function build(action) {
     </g>`
     : '';
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="42 36 184 184" class="figure" data-action="${action.id}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${action.viewBox || '42 36 184 184'}" class="figure" data-action="${action.id}">
   <style>
     .figure .traj{stroke:${C.traj};stroke-width:2;stroke-dasharray:4 5;fill:none}
   </style>
@@ -214,24 +216,31 @@ function build(action) {
     </radialGradient>
   </defs>
 
-  <!-- 地面阴影 -->
+  <!-- 阴影 + 椅子 + 腿 -->
+  ${standing ? `
+  <ellipse cx="${round((G.ankle[0] + G.toe[0]) / 2)}" cy="${G.ankle[1] + 7}" rx="44" ry="6" fill="#EEEEEE"/>
+  <g>
+    ${bone(hip, G.knee, 26, C.skin)}
+    <circle cx="${G.knee[0]}" cy="${G.knee[1]}" r="12.5" fill="${C.skin}"/>
+    ${bone(G.knee, G.ankle, 20, C.skin)}
+    ${bone(G.ankle, G.toe, 12, C.shoe)}
+  </g>
+  <ellipse cx="${hip[0]}" cy="${hip[1] + 2}" rx="19" ry="13" fill="${C.shorts}" transform="rotate(${round(tFrom)} ${hip[0]} ${hip[1]})"/>` : `
   <ellipse cx="168" cy="221" rx="52" ry="6" fill="#EEEEEE"/>
 
-  <!-- 椅子 -->
   <g>
     <rect x="${G.chair.back.x}" y="${G.chair.back.y}" width="${G.chair.back.w}" height="${G.chair.back.h}" rx="${G.chair.back.r}" fill="url(#sw-${action.id})" stroke="${C.chairLine}" stroke-width="2"/>
     <rect x="${G.chair.seat.x}" y="${G.chair.seat.y}" width="${G.chair.seat.w}" height="${G.chair.seat.h}" rx="${G.chair.seat.r}" fill="${C.chair}" stroke="${C.chairLine}" stroke-width="2"/>
     ${G.chair.legs.map(([x1, y1, x2, y2]) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${C.chairLine}" stroke-width="7" stroke-linecap="round"/>`).join('\n    ')}
   </g>
 
-  <!-- 腿：坐姿，不动 -->
   <g>
     ${bone(hip, G.knee, 24, C.skin)}
     <circle cx="${G.knee[0]}" cy="${G.knee[1]}" r="12" fill="${C.skin}"/>
     ${bone(G.knee, G.ankle, 18, C.skin)}
     ${bone(G.ankle, G.toe, 12, C.shoe)}
   </g>
-  <ellipse cx="${hip[0]}" cy="${hip[1] + 4}" rx="20" ry="12.5" fill="${C.shorts}" transform="rotate(${round(tFrom)} ${hip[0]} ${hip[1]})"/>
+  <ellipse cx="${hip[0]}" cy="${hip[1] + 4}" rx="20" ry="12.5" fill="${C.shorts}" transform="rotate(${round(tFrom)} ${hip[0]} ${hip[1]})"/>`}
   ${bandSVG}
 
   <!-- 上身 -->

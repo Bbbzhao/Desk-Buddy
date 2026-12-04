@@ -67,8 +67,9 @@ const MUSCLES = {
     { s: 'shins', t: 'ellipse', a: [117, 238, 9, 17] }
   ],
   back: [
-    { s: 'traps', t: 'path', d: 'M84 78 L116 78 L120 96 L100 102 L80 96 Z' },
-    { s: 'lats', t: 'rr', a: [80, 98, 40, 36, 17] },
+    { s: 'traps', t: 'path', d: 'M87 76 L113 76 L117 92 L100 98 L83 92 Z' },
+    { s: 'lats', t: 'ellipse', a: [88, 116, 12, 22] },
+    { s: 'lats', t: 'ellipse', a: [112, 116, 12, 22] },
     { s: 'rear-delts', t: 'circle', a: [74, 86, 11] },
     { s: 'rear-delts', t: 'circle', a: [126, 86, 11] },
     { s: 'triceps', t: 'ellipse', a: [72, 108, 9, 18] },

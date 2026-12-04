@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="42 36 184 184" class="figure" data-action="seated-fly">
+  <style>
+    .figure .traj{stroke:#C9C9C9;stroke-width:2;stroke-dasharray:4 5;fill:none}
+  </style>
+  <defs>
+    <marker id="ar-seated-fly" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#C9C9C9"/>
+    </marker>
+    <clipPath id="tp-seated-fly"><path d="M104.6 160.6 L108 141.8 L107.3 123.4 Q110.5 105.5 118.3 100.4 L124.6 98.1 Q132 96 138.6 99.9 L144.3 103.6 Q150.5 110.5 149.3 128.6 L144 146.3 L142.6 165.4 Q123 168 104.6 160.6 Z"/></clipPath>
+    <radialGradient id="h1-seated-fly" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FF4B4B" stop-opacity=".9"/>
+      <stop offset=".55" stop-color="#FF4B4B" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#FF4B4B" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="h2-seated-fly" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FFC800" stop-opacity=".85"/>
+      <stop offset=".55" stop-color="#FFC800" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#FFC800" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sw-seated-fly" cx="50%" cy="35%" r="65%">
+      <stop offset="0" stop-color="#EFEFEF"/><stop offset="1" stop-color="#F7F7F7"/>
+    </radialGradient>
+  </defs>
+
+  <!-- 阴影 + 椅子 + 腿 -->
+  
+  <ellipse cx="168" cy="221" rx="52" ry="6" fill="#EEEEEE"/>
+
+  <g>
+    <rect x="92" y="104" width="14" height="60" rx="7" fill="url(#sw-seated-fly)" stroke="#C9D3DB" stroke-width="2"/>
+    <rect x="93" y="170" width="104" height="12" rx="6" fill="#E9EEF2" stroke="#C9D3DB" stroke-width="2"/>
+    <line x1="102" y1="182" x2="102" y2="214" stroke="#C9D3DB" stroke-width="7" stroke-linecap="round"/>
+    <line x1="186" y1="182" x2="186" y2="214" stroke="#C9D3DB" stroke-width="7" stroke-linecap="round"/>
+  </g>
+
+  <g>
+    <line x1="124" y1="160" x2="188" y2="166" stroke="#FFD3AE" stroke-width="24" stroke-linecap="round" fill="none"/>
+    <circle cx="188" cy="166" r="12" fill="#FFD3AE"/>
+    <line x1="188" y1="166" x2="186" y2="212" stroke="#FFD3AE" stroke-width="18" stroke-linecap="round" fill="none"/>
+    <line x1="186" y1="212" x2="208" y2="216" stroke="#454545" stroke-width="12" stroke-linecap="round" fill="none"/>
+  </g>
+  <ellipse cx="124" cy="164" rx="20" ry="12.5" fill="#3E4A3D" transform="rotate(0 124 160)"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M198 110Q150.3 121.8 110 150" stroke="#5E8C27" stroke-width="7.5">
+      <animate attributeName="d" dur="2.8s" repeatCount="indefinite" keyTimes="0;.42;.56;1"
+        values="M198 110Q150.3 121.8 110 150;M116.6 117.2Q104.5 131.8 110 150;M116.6 117.2Q104.5 131.8 110 150;M198 110Q150.3 121.8 110 150"
+        calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/>
+    </path>
+    <path d="M198 110Q150.3 121.8 110 150" stroke="#7FB33A" stroke-width="5">
+      <animate attributeName="d" dur="2.8s" repeatCount="indefinite" keyTimes="0;.42;.56;1"
+        values="M198 110Q150.3 121.8 110 150;M116.6 117.2Q104.5 131.8 110 150;M116.6 117.2Q104.5 131.8 110 150;M198 110Q150.3 121.8 110 150"
+        calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/>
+    </path>
+  </g>
+  <circle cx="110" cy="150" r="4.5" fill="none" stroke="#5E8C27" stroke-width="3.2"/> 
+
+  <!-- 上身 -->
+  <g transform="rotate(0 124 160)">
+      <animateTransform attributeName="transform" type="rotate" dur="2.8s" repeatCount="indefinite"
+        keyTimes="0;.42;.56;1" values="0 124 160;2 124 160;2 124 160;0 124 160"
+        calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/>
+    <!-- 躯干：粗带 + 肩部椭圆 -->
+    <path d="M104.6 160.6 L108 141.8 L107.3 123.4 Q110.5 105.5 118.3 100.4 L124.6 98.1 Q132 96 138.6 99.9 L144.3 103.6 Q150.5 110.5 149.3 128.6 L144 146.3 L142.6 165.4 Q123 168 104.6 160.6 Z" fill="#C3D6E4"/>
+    <path d="M124.4 100.1 Q132.1 95.5 138.4 101.9" fill="none" stroke="#8FAEC4" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>
+    <g class="heat" clip-path="url(#tp-seated-fly)">
+      <ellipse cx="144" cy="NaN" rx="30" ry="26" fill="url(#h1-seated-fly)">
+      <animate attributeName="opacity" values=".5;.95;.5" dur="2.6s" repeatCount="indefinite"/>
+    </ellipse>
+      <ellipse cx="135.2" cy="100.4" rx="20" ry="17" fill="url(#h2-seated-fly)">
+      <animate attributeName="opacity" values=".5;.95;.5" dur="2.6s" repeatCount="indefinite"/>
+    </ellipse>
+    </g>
+
+    <!-- 脖子 + 头 -->
+    <line x1="141.5" y1="74.2" x2="146" y2="64" stroke="#FFD3AE" stroke-width="14" stroke-linecap="round" fill="none"/>
+    <circle cx="146" cy="64" r="19" fill="#FFD3AE"/>
+    <path d="M127 63 a19 19 0 0 1 38 0 q-7 -2 -12 2 q-8 -5 -14 0 z" fill="#3A3A3A"/>
+    <circle cx="130" cy="70" r="4.2" fill="#EFB58A"/>
+    <circle cx="151" cy="69" r="2.5" fill="#3A3A3A"/>
+    <circle cx="158" cy="67" r="2.5" fill="#3A3A3A"/>
+    <path d="M153 76 q4.5 4 8.5 -.6" stroke="#3A3A3A" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+
+    <!-- 手臂 -->
+    <g>
+      <animateTransform attributeName="transform" type="rotate" dur="2.8s" repeatCount="indefinite"
+        keyTimes="0;.42;.56;1" values="0 132 96;4.4 132 96;4.4 132 96;0 132 96"
+        calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/>
+      <line x1="132" y1="96" x2="158" y2="120" stroke="#FFD3AE" stroke-width="16" stroke-linecap="round" fill="none"/>
+      <line x1="132" y1="96" x2="143.4" y2="106.6" stroke="#C3D6E4" stroke-width="19" stroke-linecap="round" fill="none"/>
+      <g>
+      <animateTransform attributeName="transform" type="rotate" dur="2.8s" repeatCount="indefinite"
+        keyTimes="0;.42;.56;1" values="0 158 120;-164.2 158 120;-164.2 158 120;0 158 120"
+        calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/>
+        <line x1="158" y1="120" x2="198" y2="110" stroke="#FFD3AE" stroke-width="13" stroke-linecap="round" fill="none"/>
+        <circle cx="158" cy="120" r="7.5" fill="#FFD3AE"/>
+        <circle cx="198" cy="110" r="6.5" fill="#FFD3AE"/>
+      </g>
+    </g>
+  </g>
+
+  <path class="traj" d="M198 110A67.5 67.5 0 0 0 116.6 117.2" marker-end="url(#ar-seated-fly)"/>
+</svg>

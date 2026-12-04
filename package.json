@@ -1,0 +1,12 @@
+{
+  "name": "desk-buddy",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "久坐搭子 · Desk Buddy — 陪你上班的运动搭子",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs",
+    "svg": "node tools/gen-svg.mjs"
+  }
+}

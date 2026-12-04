@@ -50,7 +50,8 @@ function figure(act, view) {
     return `${cap([x, stand ? 172 : 168], [x - sx * 3, stand ? 200 : 196], 15, 13, C.skin)}
       <circle cx="${r(x - sx * 3)}" cy="${stand ? 200 : 196}" r="10" fill="${C.skin}"/>
       ${cap([x - sx * 3, stand ? 200 : 196], [x - sx * 3, stand ? 222 : 214], 11, 10, C.skin)}
-      <ellipse cx="${r(x - sx * 3)}" cy="${stand ? 224 : 216}" rx="12" ry="6" fill="${C.shoe}"/>`;
+      <ellipse cx="${r(x - sx * 3)}" cy="${stand ? 224 : 216}" rx="12.5" ry="6.2" fill="${C.shoe}"/>
+      <path d="M${r(x - sx * 3 - 12)} ${stand ? 225.5 : 217.5} q12 4 24 0" fill="none" stroke="#EFEFEF" stroke-width="2.4" stroke-linecap="round"/>`;
   };
 
   const arm = (side, c) => {
@@ -64,17 +65,23 @@ function figure(act, view) {
   const torso = `M94 96 Q94 88 104 88 L136 88 Q146 88 146 96 L148 150 Q148 166 130 166 L110 166 Q92 166 92 150 Z`;
   const shorts = stand ? '' : `<rect x="90" y="150" width="60" height="26" rx="12" fill="${C.shorts}"/>`;
 
-  const head = `<circle cx="120" cy="62" r="22" fill="${C.skin}"/>`;
+  const head = `<circle cx="120" cy="62" r="22" fill="${C.skin}"/>
+  <circle cx="113" cy="55" r="12" fill="#FFE3C8" opacity=".35"/>`;
   const hair = back
     ? `<circle cx="120" cy="60" r="22.5" fill="${C.hair}"/>`
     : `<path d="M98 60 a22 22 0 0 1 44 0 q-4 -10 -22 -10 q-18 0 -22 10 z" fill="${C.hair}"/>`;
   const face = back ? '' : `<circle cx="113" cy="64" r="2.6" fill="#3A3A3A"/><circle cx="127" cy="64" r="2.6" fill="#3A3A3A"/>
-    <path d="M115 72 q5 4 10 0" stroke="#3A3A3A" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+    <path d="M109 57 q3.5 -2.6 7 0" stroke="#3A3A3A" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+    <path d="M124 57 q3.5 -2.6 7 0" stroke="#3A3A3A" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+    <ellipse cx="104" cy="70" rx="4.2" ry="2.6" fill="#F3A99A" opacity=".5"/>
+    <ellipse cx="136" cy="70" rx="4.2" ry="2.6" fill="#F3A99A" opacity=".5"/>
+    <path d="M115 72 q5 4 10 0" stroke="#C4675A" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
 
   const chairBack = back
-    ? `<rect x="72" y="58" width="96" height="104" rx="16" fill="${C.chair}" stroke="${C.chairLine}" stroke-width="2"/>`
-    : `<rect x="74" y="60" width="92" height="100" rx="16" fill="${C.chair}" stroke="${C.chairLine}" stroke-width="2"/>`;
-  const seat = `<rect x="66" y="150" width="108" height="14" rx="7" fill="${C.chair}" stroke="${C.chairLine}" stroke-width="2"/>`;
+    ? `<rect x="80" y="78" width="80" height="80" rx="15" fill="${C.chair}" stroke="${C.chairLine}" stroke-width="2"/>`
+    : `<rect x="81" y="80" width="78" height="78" rx="15" fill="${C.chair}" stroke="${C.chairLine}" stroke-width="2"/>`;
+  const seat = `<rect x="66" y="150" width="108" height="14" rx="7" fill="${C.chair}" stroke="${C.chairLine}" stroke-width="2"/>
+  <rect x="74" y="155" width="92" height="5" rx="2.5" fill="#F2F6F9"/>`;
   const chairLegs = [[76, 164], [164, 164], [88, 164], [152, 164]].map(([x, y]) =>
     `<line x1="${x}" y1="${y}" x2="${x}" y2="218" stroke="${C.chairLine}" stroke-width="7" stroke-linecap="round"/>`).join('');
 

@@ -440,3 +440,12 @@ body { display: flex; flex-direction: column; }
 .swaprow.cur{background:#ECF8E2;box-shadow:inset 0 0 0 2px #58CC02}
 .swaprow-name{font-size:14px;font-weight:800;color:#3C3C3C}
 .swaprow-meta{font-size:11.5px;color:#9A9A9A;white-space:nowrap}
+
+/* 三视图：点图切换 */
+.fig, .lib-fig { position: relative; cursor: pointer; }
+.view-tag {
+  position: absolute; right: 5px; bottom: 3px;
+  font-size: 9.5px; letter-spacing: .02em; color: #93A29A;
+  background: rgba(255,255,255,.9); border-radius: 6px; padding: 0 4px;
+  pointer-events: none;
+}

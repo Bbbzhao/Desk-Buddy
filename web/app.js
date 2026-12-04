@@ -23,6 +23,7 @@ let calFocus = null;   // 点中的那一天
 let swapSlot = -1;     // 正在换动作的槽位，-1 = 没开
 const calCache = new Map();
 const svgCache = new Map();
+const svg3Cache = new Map();
 const mapCache = new Map();
 
 const MAP_FILL = { primary: '#FF4B4B', secondary: '#FFC800' };
@@ -123,15 +124,24 @@ function fly(x, y, text) {
 
 // ------------------------------------------------------------------ 数据
 
+const VIEW_LABEL = { front: '正面', side: '侧面', back: '背面' };
+const figView = new Map();
 async function loadSvgs() {
   const ids = (S?.actions || []).map((a) => a.id);
   await Promise.all(ids.map(async (id) => {
-    if (svgCache.has(id)) return;
-    try {
-      const res = await fetch(`/assets/svg/${id}.svg`);
-      if (res.ok) svgCache.set(id, await res.text());
-    } catch { /* 忽略：动图加载失败不影响打卡 */ }
+    const jobs = [];
+    if (!svgCache.has(id)) jobs.push(fetch(`/assets/svg/${id}.svg`).then((r) => r.ok ? r.text() : null).then((t) => t && svgCache.set(id, t)).catch(() => {}));
+    for (const v of ['front', 'back']) {
+      const key = `${id}-${v}`;
+      if (!svg3Cache.has(key)) jobs.push(fetch(`/assets/svg3/${key}.svg`).then((r) => r.ok ? r.text() : null).then((t) => t && svg3Cache.set(key, t)).catch(() => {}));
+    }
+    await Promise.all(jobs);
   }));
+}
+
+function viewSVG(id) {
+  const v = figView.get(id) || 'side';
+  return v === 'side' ? svgCache.get(id) : svg3Cache.get(`${id}-${v}`);
 }
 
 async function refresh() {
@@ -179,7 +189,16 @@ function render() {
 function mountSvgs() {
   for (const el of app.querySelectorAll('[data-svg]')) {
     const id = el.dataset.svg;
-    if (svgCache.has(id)) el.innerHTML = svgCache.get(id);
+    const svg = viewSVG(id);
+    if (!svg) continue;
+    const v = figView.get(id) || 'side';
+    el.innerHTML = svg + `<span class="view-tag">${VIEW_LABEL[v]}</span>`;
+    el.onclick = () => {
+      const cur = figView.get(id) || 'side';
+      const next = cur === 'side' ? 'front' : cur === 'front' ? 'back' : 'side';
+      figView.set(id, next);
+      mountSvgs();
+    };
   }
 }
 

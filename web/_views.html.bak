@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8">
+<style>
+body{margin:0;padding:18px;background:#F6F8F4;font:13px system-ui,-apple-system,"Microsoft YaHei";color:#2C3640}
+h2{font-size:13px;margin:16px 0 6px;font-weight:600}
+.row{display:flex;gap:12px;align-items:flex-start}
+.cell{background:#fff;border-radius:16px;padding:6px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.cell svg{width:150px;height:170px;display:block}
+.cap{font-size:11px;color:#98A2AD;text-align:center;margin-top:2px}
+</style>
+<div id="out"></div>
+<script>
+const ids=["seated-press","seated-row","seated-crunch","seated-fly","straight-pulldown","shoulder-press","lateral-raise","external-rotation","seated-curl","seated-triceps","seated-antirotation","chest-opener"];
+const views=[["front","正面"],["side","侧面"],["back","背面"]];
+const out=document.getElementById("out");
+(async()=>{
+ for(const id of ids){
+  const h=document.createElement("div");
+  h.innerHTML=`<h2>${id}</h2>`;
+  const row=document.createElement("div"); row.className="row";
+  for(const [v,label] of views){
+    const res=await fetch(`/assets/svg3/${id}-${v}.svg`); const txt=await res.text();
+    const c=document.createElement("div"); c.className="cell";
+    c.innerHTML=txt+`<div class="cap">${label}</div>`;
+    row.appendChild(c);
+  }
+  h.appendChild(row); out.appendChild(h);
+ }
+})();
+</script>

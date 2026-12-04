@@ -1,4 +1,5 @@
 data/
 tmp/
+.tmp-shot-profile/
 node_modules/
 *.log

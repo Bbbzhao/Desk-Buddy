@@ -1,61 +1,63 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="36 28 168 196" class="figure2" data-action="lateral-raise" data-view="quarter">
-  <ellipse cx="118" cy="216" rx="58" ry="6.5" fill="#EDEFEA"/>
+  <ellipse cx="116" cy="216" rx="56" ry="6.5" fill="#EDEFEA"/>
   
   
-  <g>
-      <line x1="94" y1="168" x2="96" y2="196" stroke="#FFD3AE" stroke-width="24.3" stroke-linecap="round"/>
-      <circle cx="96" cy="196" r="9.450000000000001" fill="#FFD3AE"/>
-      <line x1="96" y1="196" x2="96" y2="214" stroke="#FFD3AE" stroke-width="18.900000000000002" stroke-linecap="round"/>
-      <ellipse cx="95" cy="222" rx="11.25" ry="6.2" fill="#454545"/>
-      <path d="M83 223.4 q12 4 24 0" fill="none" stroke="#EFEFEF" stroke-width="2.4" stroke-linecap="round"/>
-    </g><g>
-      <line x1="148" y1="168" x2="146" y2="196" stroke="#FFD3AE" stroke-width="29.700000000000003" stroke-linecap="round"/>
-      <circle cx="146" cy="196" r="11.55" fill="#FFD3AE"/>
-      <line x1="146" y1="196" x2="146" y2="214" stroke="#FFD3AE" stroke-width="23.1" stroke-linecap="round"/>
-      <ellipse cx="154" cy="222" rx="13.750000000000002" ry="6.2" fill="#454545"/>
-      <path d="M142 223.4 q12 4 24 0" fill="none" stroke="#EFEFEF" stroke-width="2.4" stroke-linecap="round"/>
+  
+  <g opacity=".72">
+      <line x1="133.6" y1="168" x2="131.6" y2="196" stroke="#FFD3AE" stroke-width="23.4" stroke-linecap="round"/>
+      <circle cx="131.6" cy="196" r="9" fill="#FFD3AE"/>
+      <line x1="131.6" y1="196" x2="131.6" y2="214" stroke="#FFD3AE" stroke-width="18" stroke-linecap="round"/>
+      <ellipse cx="137.6" cy="222" rx="11.7" ry="5.6" fill="#454545"/>
+      <path d="M125.6 223.6 q12 4 24 0" fill="none" stroke="#EFEFEF" stroke-width="2.4" stroke-linecap="round"/>
     </g>
-  
-  <path d="M96 96 Q96 88 105 88 L134 88 Q143 88 143 96 L144 148 Q144 164 129 164 L112 164 Q97 164 96 148 Z" fill="#C3D6E4"/>
-  <path d="M53 134Q86.5 154 120 150" fill="none" stroke="#5E8C27" opacity="1" stroke-width="7.920000000000001" stroke-linecap="round"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
-    values="M53 134Q86.5 154 120 150;M55 100Q87.5 137 120 150;M55 100Q87.5 137 120 150;M53 134Q86.5 154 120 150" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/></path>
-      <path d="M53 134Q86.5 154 120 150" fill="none" opacity="1" stroke="#7FB33A" stroke-width="4.620000000000001" stroke-linecap="round"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
-    values="M53 134Q86.5 154 120 150;M55 100Q87.5 137 120 150;M55 100Q87.5 137 120 150;M53 134Q86.5 154 120 150" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/></path><path d="M189 134Q154.5 154 120 150" fill="none" stroke="#5E8C27" opacity="1" stroke-width="7.920000000000001" stroke-linecap="round"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
-    values="M189 134Q154.5 154 120 150;M187 100Q153.5 137 120 150;M187 100Q153.5 137 120 150;M189 134Q154.5 154 120 150" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/></path>
-      <path d="M189 134Q154.5 154 120 150" fill="none" opacity="1" stroke="#7FB33A" stroke-width="4.620000000000001" stroke-linecap="round"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
-    values="M189 134Q154.5 154 120 150;M187 100Q153.5 137 120 150;M187 100Q153.5 137 120 150;M189 134Q154.5 154 120 150" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/></path>
-  <path d="M96 96 Q96 88 105 88 L106.5 88 Q104 120 104.6 148 L104.6 164 L112 164 Q97 164 96 148 Z" fill="#8FAEC4" opacity=".45"/>
-  <path d="M114 96 Q112 128 113 162" fill="none" stroke="#8FAEC4" stroke-width="4.5" opacity=".22" stroke-linecap="round"/>
-  <rect x="109" y="80" width="15" height="14" fill="#FFD3AE"/>
-  <ellipse cx="116" cy="62" rx="20.7" ry="22" fill="#FFD3AE"/>
-    <ellipse cx="109" cy="55" rx="11" ry="12" fill="#FFE3C8" opacity=".35"/>
-    <circle cx="94" cy="64.5" r="4" fill="#FFD3AE"/><path d="M95 62 a21 22 0 0 1 42 0 q-4 -12 -21 -12.5 q-17 .5 -21 12.5 z" fill="#3A3A3A"/>
-    <path d="M95 62 q-2 5 1 8 l2 -9 z" fill="#3A3A3A"/>
-    <path d="M104 57 q3.2 -2.6 6.4 0" stroke="#3A3A3A" stroke-width="1.9" fill="none" stroke-linecap="round"/>
-    <path d="M118 57 q3.2 -2.6 6.4 0" stroke="#3A3A3A" stroke-width="1.9" fill="none" stroke-linecap="round"/>
-    <ellipse cx="107.4" cy="63.4" rx="2.7" ry="2.6" fill="#3A3A3A"/><ellipse cx="121.4" cy="63.4" rx="2.3" ry="2.6" fill="#3A3A3A"/>
-    <circle cx="108.3" cy="62.4" r=".9" fill="#fff"/><circle cx="122.1" cy="62.4" r=".9" fill="#fff"/>
-    <ellipse cx="99.5" cy="70" rx="4" ry="2.6" fill="#F3A99A" opacity=".5"/>
-    <ellipse cx="129" cy="70" rx="3.6" ry="2.6" fill="#F3A99A" opacity=".45"/>
-    <path d="M110 72 q4.6 4 9.2 0" stroke="#C4675A" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-  <g>
-      <circle cx="94" cy="96" r="13.2" fill="#C3D6E4"/>
-      <path d="M94 96L67 120L53 134" fill="none" stroke="#EFB58A" stroke-width="25.3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".4"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
-    values="M94 96L67 120L53 134;M94 96L67.9 104.7L55 100;M94 96L67.9 104.7L55 100;M94 96L67 120L53 134" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/></path>
-      <path d="M94 96L67 120L53 134" fill="none" stroke="#FFD3AE" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
-    values="M94 96L67 120L53 134;M94 96L67.9 104.7L55 100;M94 96L67.9 104.7L55 100;M94 96L67 120L53 134" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/></path>
-      <circle cx="53" cy="134" r="8.58" fill="#FFD3AE" stroke="#EFB58A" stroke-width="1.5" stroke-opacity=".3">
-        <animate attributeName="cx" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1" values="53;55;55;53" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/>
+  <g opacity=".8">
+      <circle cx="137.2" cy="96" r="11.9" fill="#C3D6E4"/>
+      <path d="M137.2 96L157 120L169.6 134" fill="none" stroke="#EFB58A" stroke-width="17.1" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".14"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
+    values="M137.2 96L157 120L169.6 134;M137.2 96L156.1 104.7L167.6 100;M137.2 96L156.1 104.7L167.6 100;M137.2 96L157 120L169.6 134" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/></path>
+      <path d="M137.2 96L157 120L169.6 134" fill="none" stroke="#FFD3AE" stroke-width="16.2" stroke-linecap="round" stroke-linejoin="round"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
+    values="M137.2 96L157 120L169.6 134;M137.2 96L156.1 104.7L167.6 100;M137.2 96L156.1 104.7L167.6 100;M137.2 96L157 120L169.6 134" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/></path>
+      <circle cx="169.6" cy="134" r="6.8" fill="#FFD3AE">
+        <animate attributeName="cx" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1" values="169.6;167.6;167.6;169.6" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/>
         <animate attributeName="cy" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1" values="134;100;100;134" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/>
       </circle>
-    </g><g>
-      <circle cx="146" cy="96" r="13.2" fill="#C3D6E4"/>
-      <path d="M146 96L175 120L189 134" fill="none" stroke="#EFB58A" stroke-width="25.3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".4"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
-    values="M146 96L175 120L189 134;M146 96L174.1 104.7L187 100;M146 96L174.1 104.7L187 100;M146 96L175 120L189 134" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/></path>
-      <path d="M146 96L175 120L189 134" fill="none" stroke="#FFD3AE" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
-    values="M146 96L175 120L189 134;M146 96L174.1 104.7L187 100;M146 96L174.1 104.7L187 100;M146 96L175 120L189 134" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/></path>
-      <circle cx="189" cy="134" r="8.58" fill="#FFD3AE" stroke="#EFB58A" stroke-width="1.5" stroke-opacity=".3">
-        <animate attributeName="cx" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1" values="189;187;187;189" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/>
+    </g>
+  <g>
+      <line x1="93" y1="168" x2="95" y2="196" stroke="#FFD3AE" stroke-width="26.8" stroke-linecap="round"/>
+      <circle cx="95" cy="196" r="10.3" fill="#FFD3AE"/>
+      <line x1="95" y1="196" x2="95" y2="214" stroke="#FFD3AE" stroke-width="20.6" stroke-linecap="round"/>
+      <ellipse cx="101" cy="222" rx="13.4" ry="6.4" fill="#454545"/>
+      <path d="M89 223.6 q12 4 24 0" fill="none" stroke="#EFEFEF" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+  
+  <path d="M96.4 96 Q96.4 88 105.4 88 L133.3 88 Q140.5 88 140.5 96 L138.7 148 Q138.7 163 127 164 L111.7 164 Q97.3 163 98.2 148 Z" fill="#C3D6E4"/>
+  <path d="M57 134Q88.4 154 119.8 150" fill="none" stroke="#5E8C27" opacity="1" stroke-width="7.2" stroke-linecap="round"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
+    values="M57 134Q88.4 154 119.8 150;M59 100Q88.4 154 119.8 150;M59 100Q88.4 154 119.8 150;M57 134Q88.4 154 119.8 150" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/></path>
+        <path d="M57 134Q88.4 154 119.8 150" fill="none" opacity="1" stroke="#7FB33A" stroke-width="4.3" stroke-linecap="round"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
+    values="M57 134Q88.4 154 119.8 150;M59 100Q88.4 154 119.8 150;M59 100Q88.4 154 119.8 150;M57 134Q88.4 154 119.8 150" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/></path><path d="M169.6 134Q144.7 154 119.8 150" fill="none" stroke="#5E8C27" opacity="1" stroke-width="6.3" stroke-linecap="round"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
+    values="M169.6 134Q144.7 154 119.8 150;M167.6 100Q144.7 154 119.8 150;M167.6 100Q144.7 154 119.8 150;M169.6 134Q144.7 154 119.8 150" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/></path>
+        <path d="M169.6 134Q144.7 154 119.8 150" fill="none" opacity="1" stroke="#7FB33A" stroke-width="3.8" stroke-linecap="round"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
+    values="M169.6 134Q144.7 154 119.8 150;M167.6 100Q144.7 154 119.8 150;M167.6 100Q144.7 154 119.8 150;M169.6 134Q144.7 154 119.8 150" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/></path>
+  <rect x="111.3" y="78" width="13" height="16" fill="#FFD3AE"/>
+  <ellipse cx="117.8" cy="62" rx="19.2" ry="22" fill="#FFD3AE"/>
+  <circle cx="136" cy="64.5" r="4" fill="#FFD3AE"/>
+  <path d="M98.6 62 a19.2 22 0 0 1 38.4 0 q-3 -12 -19.2 -12.6 q-16.2 .6 -19.2 12.6 z" fill="#3A3A3A"/>
+  <path d="M98.6 62 q-1.4 6 1.6 9 l1.4 -10 z" fill="#3A3A3A"/>
+  <path d="M106.8 57 q3 -2.5 6 0" stroke="#3A3A3A" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+  <path d="M120.3 57 q3 -2.5 6 0" stroke="#3A3A3A" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+  <ellipse cx="109.8" cy="63.4" rx="2.8" ry="2.7" fill="#3A3A3A"/>
+  <ellipse cx="123.3" cy="63.4" rx="2.2" ry="2.7" fill="#3A3A3A"/>
+  <circle cx="110.6" cy="62.4" r=".9" fill="#fff"/><circle cx="124" cy="62.4" r=".9" fill="#fff"/>
+  <ellipse cx="103.8" cy="70" rx="4" ry="2.6" fill="#F3A99A" opacity=".5"/>
+  <ellipse cx="129.8" cy="70" rx="3" ry="2.4" fill="#F3A99A" opacity=".42"/>
+  <path d="M113.8 72 q4 4 8 0" stroke="#C4675A" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <g>
+      <circle cx="89.4" cy="96" r="13.6" fill="#C3D6E4"/>
+      <path d="M89.4 96L69.6 120L57 134" fill="none" stroke="#EFB58A" stroke-width="19.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".14"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
+    values="M89.4 96L69.6 120L57 134;M89.4 96L70.5 104.7L59 100;M89.4 96L70.5 104.7L59 100;M89.4 96L69.6 120L57 134" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/></path>
+      <path d="M89.4 96L69.6 120L57 134" fill="none" stroke="#FFD3AE" stroke-width="18.5" stroke-linecap="round" stroke-linejoin="round"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
+    values="M89.4 96L69.6 120L57 134;M89.4 96L70.5 104.7L59 100;M89.4 96L70.5 104.7L59 100;M89.4 96L69.6 120L57 134" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/></path>
+      <circle cx="57" cy="134" r="7.8" fill="#FFD3AE">
+        <animate attributeName="cx" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1" values="57;59;59;57" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/>
         <animate attributeName="cy" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1" values="134;100;100;134" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/>
       </circle>
     </g>

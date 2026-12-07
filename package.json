@@ -7,6 +7,7 @@
   "main": "server.mjs",
   "scripts": {
     "start": "node server.mjs",
-    "svg": "node tools/gen-svg.mjs"
+    "svg": "node tools/gen-svg.mjs",
+    "views": "node tools/front-view.mjs && node tools/quarter-view.mjs"
   }
 }

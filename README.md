@@ -82,8 +82,19 @@
 生成动图：
 
 ```bash
-node tools/gen-svg.mjs          # 重新生成全部 assets/svg/*.svg
+node tools/gen-svg.mjs          # 重新生成全部 assets/svg/*.svg（侧面）
+npm run views                   # 正面 / 背面 / 斜角，重生成 assets/svg3/*.svg
 ```
+
+### 动作图有四个视角
+
+同一个动作，点一下图就切下一个：**侧面 → 斜角（正面偏 30°）→ 正面 → 背面**，停手 3 秒后自动接着轮播。
+
+- **侧面**：动作幅度最清楚，默认就是这个
+- **斜角**：推、拉这种朝前走的动作，只有斜角看得出「推出去」有多远
+- **正面 / 背面**：看左右对称，看背面的肌群
+
+三个生成器各管一摊：侧面 `tools/gen-svg.mjs`，正面/背面 `tools/front-view.mjs`，斜角 `tools/quarter-view.mjs`（直接复用 `front-view.mjs` 导出的姿势表，改一处三个视角一起变）。
 
 ---
 

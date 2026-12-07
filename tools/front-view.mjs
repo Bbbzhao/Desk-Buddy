@@ -2,9 +2,10 @@
 // 用法：node tools/front-view.mjs → assets/svg3/<id>-front.svg / -back.svg
 
 import { writeFileSync, mkdirSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 
 const OUT = new URL('../assets/svg3/', import.meta.url);
-const C = {
+export const C = {
   skin: '#FFD3AE', skinHi: '#FFE3C8', skinDeep: '#EFB58A',
   shirt: '#C3D6E4', shirtDeep: '#8FAEC4', shirtLine: '#A7C0D3',
   shorts: '#3E4A3D', hair: '#3A3A3A', shoe: '#454545', sole: '#EFEFEF',
@@ -12,11 +13,11 @@ const C = {
   band: '#7FB33A', bandDeep: '#5E8C27', bandHi: '#A6D96A',
   shadow: '#EDEFEA'
 };
-const r = (n) => Math.round(n * 10) / 10;
+export const r = (n) => Math.round(n * 10) / 10;
 const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 
 // mv：峰值时手相对静止位置移动多少（左臂自动镜像）
-const POSES = {
+export const POSES = {
   'seated-press':      { L: { e: [74, 120], h: [64, 106] },  R: { e: [166, 120], h: [176, 106] }, anchor: [120, 116], mv: [-24, -6], behind: 1 },
   'seated-row':        { L: { e: [76, 128], h: [64, 140] },  R: { e: [164, 128], h: [176, 140] }, anchor: [120, 150], mv: [-22, -10] },
   'seated-crunch':     { L: { e: [80, 112], h: [100, 96] },  R: { e: [160, 112], h: [140, 96] },  anchor: [120, 150], mv: [0, 8] },
@@ -39,7 +40,7 @@ function capPath(a, b, ra, rb) {
   const b2 = [b[0] - nx * rb, b[1] - ny * rb], a2 = [a[0] - nx * ra, a[1] - ny * ra];
   return `M${r(a1[0])} ${r(a1[1])}L${r(b1[0])} ${r(b1[1])}A${r(rb)} ${r(rb)} 0 0 1 ${r(b2[0])} ${r(b2[1])}L${r(a2[0])} ${r(a2[1])}A${r(ra)} ${r(ra)} 0 0 1 ${r(a1[0])} ${r(a1[1])}Z`;
 }
-const ANIM = (d0, d1) => `<animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
+export const ANIM = (d0, d1) => `<animate attributeName="d" dur="2.6s" repeatCount="indefinite" keyTimes="0;.42;.58;1"
     values="${d0};${d1};${d1};${d0}" calcMode="spline" keySplines=".35 0 .25 1;0 0 1 1;.35 0 .25 1"/>`;
 
 function figure(act, view) {
@@ -154,14 +155,16 @@ function checkOverlap(id, p) {
   return over;
 }
 
-mkdirSync(OUT, { recursive: true });
-let n = 0;
-for (const id of Object.keys(POSES)) {
-  const bad = checkOverlap(id, POSES[id]);
-  if (bad.length) console.warn('  !', id, bad.join(' / '));
-  for (const v of ['front', 'back']) {
-    writeFileSync(new URL(`${id}-${v}.svg`, OUT), figure(id, v));
-    n++;
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  mkdirSync(OUT, { recursive: true });
+  let n = 0;
+  for (const id of Object.keys(POSES)) {
+    const bad = checkOverlap(id, POSES[id]);
+    if (bad.length) console.warn('  !', id, bad.join(' / '));
+    for (const v of ['front', 'back']) {
+      writeFileSync(new URL(`${id}-${v}.svg`, OUT), figure(id, v));
+      n++;
+    }
   }
+  console.log('✓ 正面/背面（带循环）', n, '张');
 }
-console.log('✓ 正面/背面（带循环）', n, '张');

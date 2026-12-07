@@ -124,14 +124,20 @@ function fly(x, y, text) {
 
 // ------------------------------------------------------------------ 数据
 
-const VIEW_LABEL = { front: '正面', side: '侧面', back: '背面' };
+const VIEW_LABEL = { front: '正面', side: '侧面', back: '背面', quarter: '斜角' };
+// 点一下切下一个视角；顺序 = 侧面 → 斜角 → 正面 → 背面
+const VIEW_ORDER = ['side', 'quarter', 'front', 'back'];
 const figView = new Map();
+// 自动轮播：同一张图按这个节奏换视角（只在动作库和今日页开着）
+const VIEW_DWELL = 3200;
+let viewTimer = 0;
+const viewAuto = new Map();   // id -> 下一次该换的时间
 async function loadSvgs() {
   const ids = (S?.actions || []).map((a) => a.id);
   await Promise.all(ids.map(async (id) => {
     const jobs = [];
     if (!svgCache.has(id)) jobs.push(fetch(`/assets/svg/${id}.svg`).then((r) => r.ok ? r.text() : null).then((t) => t && svgCache.set(id, t)).catch(() => {}));
-    for (const v of ['front', 'back']) {
+    for (const v of ['front', 'back', 'quarter']) {
       const key = `${id}-${v}`;
       if (!svg3Cache.has(key)) jobs.push(fetch(`/assets/svg3/${key}.svg`).then((r) => r.ok ? r.text() : null).then((t) => t && svg3Cache.set(key, t)).catch(() => {}));
     }
@@ -143,6 +149,8 @@ function viewSVG(id) {
   const v = figView.get(id) || 'side';
   return v === 'side' ? svgCache.get(id) : svg3Cache.get(`${id}-${v}`);
 }
+
+startViewTicker();
 
 async function refresh() {
   try {
@@ -183,6 +191,7 @@ function render() {
   else app.innerHTML = pageSettings();
 
   mountSvgs();
+  viewAuto.clear();
   if (r === 'board') fillCalendar();
 }
 
@@ -195,11 +204,30 @@ function mountSvgs() {
     el.innerHTML = svg + `<span class="view-tag">${VIEW_LABEL[v]}</span>`;
     el.onclick = () => {
       const cur = figView.get(id) || 'side';
-      const next = cur === 'side' ? 'front' : cur === 'front' ? 'back' : 'side';
+      const next = VIEW_ORDER[(VIEW_ORDER.indexOf(cur) + 1) % VIEW_ORDER.length];
       figView.set(id, next);
+      viewAuto.set(id, performance.now() + VIEW_DWELL);   // 手动切过就先停一会儿
       mountSvgs();
     };
   }
+}
+
+function startViewTicker() {
+  if (viewTimer) return;
+  viewTimer = setInterval(() => {
+    const now = performance.now();
+    let changed = false;
+    for (const el of app.querySelectorAll('[data-svg]')) {
+      const id = el.dataset.svg;
+      if (!viewAuto.has(id)) viewAuto.set(id, now + VIEW_DWELL + Math.random() * 800);
+      if (now < viewAuto.get(id)) continue;
+      const cur = figView.get(id) || 'side';
+      figView.set(id, VIEW_ORDER[(VIEW_ORDER.indexOf(cur) + 1) % VIEW_ORDER.length]);
+      viewAuto.set(id, now + VIEW_DWELL);
+      changed = true;
+    }
+    if (changed) mountSvgs();
+  }, 80);
 }
 
 function topbar() {

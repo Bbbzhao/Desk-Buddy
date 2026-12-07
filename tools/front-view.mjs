@@ -20,7 +20,7 @@ const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 export const POSES = {
   'seated-press':      { L: { e: [74, 120], h: [64, 106] },  R: { e: [166, 120], h: [176, 106] }, anchor: [120, 116], mv: [-24, -6], behind: 1 },
   'seated-row':        { L: { e: [76, 128], h: [64, 140] },  R: { e: [164, 128], h: [176, 140] }, anchor: [120, 150], mv: [-22, -10] },
-  'seated-crunch':     { L: { e: [80, 112], h: [100, 96] },  R: { e: [160, 112], h: [140, 96] },  anchor: [120, 150], mv: [0, 8] },
+  'seated-crunch':     { L: { e: [80, 112], h: [100, 96] },  R: { e: [160, 112], h: [140, 96] },  anchor: [120, 150], mv: [0, 8], behind: 1 },
   'seated-fly':        { L: { e: [72, 118], h: [46, 100] },  R: { e: [168, 118], h: [194, 100] }, anchor: [120, 116], mv: [-50, 4], behind: 1 },
   'straight-pulldown': { L: { e: [80, 108], h: [80, 54] },   R: { e: [160, 108], h: [160, 54] },  anchor: [120, 60],  mv: [-14, 30] },
   'shoulder-press':    { L: { e: [84, 100], h: [78, 56] },   R: { e: [156, 100], h: [162, 56] },  anchor: [120, 150], mv: [8, -16], stand: 1 },
@@ -113,26 +113,31 @@ function figure(act, view) {
     const src = side === 'L' ? p.L : p.R;
     const sx = side === 'L' ? -1 : 1;
     const a = p.anchor;
+    // behind：带子绕到身后，所以只画到躯干侧边就收住；front：一直画到锚点
+    const ghost = p.behind ? 0.3 : 1;   // 绕到背后的带子：画全，但压低透明度
     const mk = (h) => {
-      const mx = (h[0] + a[0]) / 2 + (p.side ? 18 * sx : 0);
-      const my = (h[1] + a[1]) / 2 + (p.behind ? -8 : 12);
-      return `M${r(h[0])} ${r(h[1])}Q${r(mx)} ${r(my)} ${r(a[0])} ${r(a[1])}`;
+      const e = a;
+      const mx = (h[0] + e[0]) / 2 + (p.side ? 18 * sx : 0);
+      const my = (h[1] + e[1]) / 2 + (p.behind ? -8 : 12);
+      return `M${r(h[0])} ${r(h[1])}Q${r(mx)} ${r(my)} ${r(e[0])} ${r(e[1])}`;
     };
     const d0 = mk(src.h), d1 = mk([src.h[0] + p.mv[0] * sx, src.h[1] + p.mv[1]]);
     const an = ANIM(d0, d1);
-    return `<path d="${d0}" fill="none" stroke="${C.bandDeep}" stroke-width="7.2" stroke-linecap="round">${an}</path>
-      <path d="${d0}" fill="none" stroke="${C.band}" stroke-width="4.2" stroke-linecap="round">${an}</path>`;
+    return `<path d="${d0}" fill="none" stroke="${C.bandDeep}" opacity="${ghost}" stroke-width="7.2" stroke-linecap="round">${an}</path>
+      <path d="${d0}" fill="none" opacity="${ghost}" stroke="${C.band}" stroke-width="4.2" stroke-linecap="round">${an}</path>`;
   };
   const band = bandOne('L') + bandOne('R');
 
+  const bandWrap = band;
+
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="36 28 168 196" class="figure2" data-action="${act}" data-view="${view}">
   <ellipse cx="120" cy="216" rx="58" ry="6.5" fill="${C.shadow}"/>
-  ${band}
   ${stand ? '' : chairBack}${stand ? '' : chairLegs}
   ${stand ? '' : seat}
   ${leg(-1)}${leg(1)}
   ${shorts}
   <path d="${torso}" fill="${C.shirt}"/>
+  ${bandWrap}
   <rect x="112" y="80" width="16" height="14" fill="${C.skin}"/>
   ${head}${hair}${face}
   ${arm('L')}${arm('R')}

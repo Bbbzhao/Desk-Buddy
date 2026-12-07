@@ -552,11 +552,18 @@ function pageSettings() {
 
   <div class="card">
     <div class="sectlabel" style="margin-top:0">练多少</div>
+    <div class="field"><label>每天几个动作</label>
+      <input type="number" min="1" max="6" value="${s.actionsPerDay}" data-set="actionsPerDay">
+    </div>
     <div class="field"><label>每个动作组数</label>
       <input type="number" min="1" max="10" value="${s.setsPerAction}" data-set="setsPerAction">
     </div>
     <div class="field"><label>每组次数</label>
       <input type="number" min="5" max="50" step="5" value="${s.repsPerSet}" data-set="repsPerSet">
+    </div>
+    <div class="hint" style="text-align:left;margin:6px 0 2px">
+      今天一共 ${s.actionsPerDay * s.setsPerAction * s.repsPerSet} 次，分 ${s.reminders.length} 波、每波 ${s.actionsPerDay * s.repsPerSet} 次。
+      换别的动作在今日页每张卡上点「换」。
     </div>
     <div class="field"><label>弹窗提醒</label>
       <div class="switch ${s.notify.enabled ? 'on' : ''}" data-toggle="notify"></div>
@@ -721,7 +728,7 @@ app.addEventListener('change', async (ev) => {
     const arr = [...S.settings[key]];
     arr[Number(el.dataset.idx)] = el.value;
     patch[key] = arr;
-  } else if (['snoozeMinutes', 'setsPerAction', 'repsPerSet'].includes(key)) {
+  } else if (['snoozeMinutes', 'setsPerAction', 'repsPerSet', 'actionsPerDay'].includes(key)) {
     patch[key] = Number(el.value);
   } else {
     patch[key] = el.value;

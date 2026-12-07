@@ -102,26 +102,28 @@ function fig(act) {
     const o = off(side);
     const H0 = [src.h[0] + o, src.h[1]];
     const w = nearest(src.h[0]);
+    const ghost = p.behind ? 0.34 : 1;
     const mk = (h) => {
-      const mx = (h[0] + a[0]) / 2 + (p.side ? 18 * sx : 0);
-      const my = (h[1] + a[1]) / 2 + (p.behind ? -8 : 12);
-      return `M${r(h[0])} ${r(h[1])}Q${r(mx)} ${r(my)} ${r(a[0])} ${r(a[1])}`;
+      const e = a;
+      const mx = (h[0] + e[0]) / 2 + (p.side ? 18 * sx : 0);
+      const my = (h[1] + e[1]) / 2 + (p.behind ? -8 : 12);
+      return `M${r(h[0])} ${r(h[1])}Q${r(mx)} ${r(my)} ${r(e[0])} ${r(e[1])}`;
     };
     const d0 = mk(H0), d1 = mk([H0[0] + p.mv[0] * sx, H0[1] + p.mv[1]]);
     const an = ANIM(d0, d1);
-    return `<path d="${d0}" fill="none" stroke="${C.bandDeep}" stroke-width="${7.2 * w}" stroke-linecap="round">${an}</path>
-      <path d="${d0}" fill="none" stroke="${C.band}" stroke-width="${4.2 * w}" stroke-linecap="round">${an}</path>`;
+    return `<path d="${d0}" fill="none" stroke="${C.bandDeep}" opacity="${ghost}" stroke-width="${7.2 * w}" stroke-linecap="round">${an}</path>
+      <path d="${d0}" fill="none" opacity="${ghost}" stroke="${C.band}" stroke-width="${4.2 * w}" stroke-linecap="round">${an}</path>`;
   };
   const band = bandOne('L') + bandOne('R');
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="36 28 168 196" class="figure2" data-action="${act}" data-view="quarter">
   <ellipse cx="118" cy="216" rx="58" ry="6.5" fill="${C.shadow}"/>
-  ${band}
   ${stand ? '' : chairBack}${stand ? '' : chairLegs}
   ${stand ? '' : seat}
   ${leg(-1)}${leg(1)}
   ${shorts}
   <path d="${torso}" fill="${C.shirt}"/>
+  ${band}
   <path d="M96 96 Q96 88 105 88 L106.5 88 Q104 120 104.6 148 L104.6 164 L112 164 Q97 164 96 148 Z" fill="${C.shirtDeep}" opacity=".45"/>
   <path d="M114 96 Q112 128 113 162" fill="none" stroke="${C.shirtDeep}" stroke-width="4.5" opacity=".22" stroke-linecap="round"/>
   <rect x="${r(HX - 7)}" y="80" width="15" height="14" fill="${C.skin}"/>

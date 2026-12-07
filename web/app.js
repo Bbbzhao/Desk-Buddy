@@ -127,6 +127,8 @@ function fly(x, y, text) {
 const VIEW_LABEL = { front: '正面', side: '侧面', back: '背面', quarter: '斜角' };
 // 点一下切下一个视角；顺序 = 侧面 → 斜角 → 正面 → 背面
 const VIEW_ORDER = ['side', 'quarter', 'front', 'back'];
+const VIEWS_ALL = ['side', 'quarter', 'front', 'back'];
+let detailId = null;   // 正在看详情的动作 id
 const figView = new Map();
 // 自动轮播：同一张图按这个节奏换视角（只在动作库和今日页开着）
 const VIEW_DWELL = 3200;
@@ -143,6 +145,10 @@ async function loadSvgs() {
     }
     await Promise.all(jobs);
   }));
+}
+
+function viewSVGRaw(id, v) {
+  return v === 'side' ? svgCache.get(id) : svg3Cache.get(`${id}-${v}`);
 }
 
 function viewSVG(id) {
@@ -191,6 +197,7 @@ function render() {
   else app.innerHTML = pageSettings();
 
   mountSvgs();
+  mountDetail();
   viewAuto.clear();
   if (r === 'board') fillCalendar();
 }
@@ -202,13 +209,6 @@ function mountSvgs() {
     if (!svg) continue;
     const v = figView.get(id) || 'side';
     el.innerHTML = svg + `<span class="view-tag">${VIEW_LABEL[v]}</span>`;
-    el.onclick = () => {
-      const cur = figView.get(id) || 'side';
-      const next = VIEW_ORDER[(VIEW_ORDER.indexOf(cur) + 1) % VIEW_ORDER.length];
-      figView.set(id, next);
-      viewAuto.set(id, performance.now() + VIEW_DWELL);   // 手动切过就先停一会儿
-      mountSvgs();
-    };
   }
 }
 
@@ -228,6 +228,66 @@ function startViewTicker() {
     }
     if (changed) mountSvgs();
   }, 80);
+}
+
+function detailHTML(id) {
+  const a = (S.actions || []).find((x) => x.id === id);
+  if (!a) return '';
+  const today = (S.day?.actions || []).find((x) => x.id === id);
+  const reps = S.settings.repsPerSet;
+  const sets = today ? today.sets : S.settings.setsPerAction;
+  const done = today ? today.setsDone : 0;
+
+  const cells = VIEWS_ALL.map((v) => {
+    const svg = viewSVGRaw(id, v);
+    if (!svg) return '';
+    return `<div class="dv"><div class="dv-fig">${svg}</div><div class="dv-cap">${VIEW_LABEL[v]}</div></div>`;
+  }).join('');
+
+  return `<div class="detail-wrap">
+    <div class="detail-scrim" data-detail-close="1"></div>
+    <div class="detail">
+      <div class="detail-bar"></div>
+      <div class="detail-head">
+        <div>
+          <div class="detail-title">${esc(a.name)} <span class="tag p">${esc(a.groupLabel)}</span></div>
+          <div class="detail-sub">${esc(a.posture === 'seated' ? '坐姿' : '站姿')} · 每组 ${reps} 个 × ${sets} 组${today ? ` · 今天 ${done}/${sets} 组` : ''}</div>
+        </div>
+        <button class="sheet-x" data-detail-close="1">✕</button>
+      </div>
+      <div class="dv-grid">${cells}</div>
+      <div class="dv-muscle">${actMaps(a, 92)}</div>
+      <div class="tagrow" style="margin-top:2px">
+        ${a.primary.map((m) => `<span class="tag p">${esc(m)}</span>`).join('')}
+        ${a.secondary.map((m) => `<span class="tag s">${esc(m)}</span>`).join('')}
+      </div>
+      <div class="sectlabel">发力要点</div>
+      <ul class="list">${a.cues.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
+      <div class="sectlabel">常见错误</div>
+      <ul class="list bad">${a.mistakes.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
+      <div class="sectlabel">呼吸</div>
+      <div style="font-size:13.5px;color:#5C5C5C">${esc(a.breath)}</div>
+      ${today && done < sets ? `<div style="margin-top:16px"><button class="btn" data-act="set" data-id="${a.id}">这组做完了 · +${reps}</button></div>` : ''}
+      <div style="height:10px"></div>
+    </div>
+  </div>`;
+}
+
+function mountDetail() {
+  // 轮询会重建整页，详情得自己记住滚动位置，不然每 20 秒跳回顶部
+  const prev = document.querySelector('.detail');
+  const scroll = prev ? prev.scrollTop : 0;
+  prev?.parentElement?.remove();
+  if (!detailId) return;
+  const html = detailHTML(detailId);
+  if (!html) { detailId = null; return; }
+  app.insertAdjacentHTML('beforeend', html);
+  const box = app.querySelector('.detail');
+  if (box) box.scrollTop = scroll;
+  app.querySelectorAll('.detail .dv-fig svg').forEach((svg) => {
+    // 详情里四张图一起动没意义，统一停在同一帧更好对比
+    try { svg.pauseAnimations(); svg.setCurrentTime(0.55); } catch { /* 忽略 */ }
+  });
 }
 
 function topbar() {
@@ -299,7 +359,7 @@ function pageToday() {
   const acts = d.actions.map((a, idx) => {
     const dots = Array.from({ length: a.sets }, (_, i) => `<i class="dot ${i < a.setsDone ? 'on' : ''}"></i>`).join('');
     const full = a.setsDone >= a.sets;
-    return `<div class="act">
+    return `<div class="act" data-detail-open="${a.id}">
       <div class="act-fig" data-svg="${a.id}"></div>
       <div class="act-main">
         <div class="act-name">${esc(a.name)} <span class="tag p">${esc(a.groupLabel)}</span>${a.setsDone === 0 ? `<button class="swapbtn" data-act="swap" data-slot="${idx}">换</button>` : ''}</div>
@@ -372,96 +432,35 @@ function restCard(d) {
 }
 
 function pageLibrary() {
+  // 库页只放「一眼能挑」的信息，细节点进去看，不然 12 张卡全是字，翻不动
+  const order = ['chest', 'back', 'shoulder', 'arm', 'core', 'mobility'];
+  const groups = order
+    .map((g) => ({ g, list: S.actions.filter((x) => x.group === g) }))
+    .filter((x) => x.list.length);
+
   return `${topbar()}
-  ${S.actions.map((a) => `
-    <div class="lib-card">
-      <div class="lib-head">
-        <div class="lib-fig" data-svg="${a.id}"></div>
-        <div style="flex:1">
-          <div class="lib-title">${esc(a.name)}</div>
-          <div class="tagrow">
-            <span class="tag g">${esc(a.groupLabel)}</span>
-            <span class="tag">${esc(a.posture === 'seated' ? '坐姿' : '站姿')}</span>
-            <span class="tag">${a.sets} 组 × ${a.reps}</span>
+  ${groups.map(({ g, list }) => `
+    <div class="sectlabel" style="margin:14px 2px 8px">${GROUP_LABEL[g] || g} · ${list.length} 个</div>
+    ${list.map((x) => `
+      <div class="lib-card" data-detail-open="${x.id}">
+        <div class="lib-head">
+          <div class="lib-fig" data-svg="${x.id}"></div>
+          <div style="flex:1;min-width:0">
+            <div class="lib-title">${esc(x.name)}</div>
+            <div class="tagrow">
+              <span class="tag">${esc(x.posture === 'seated' ? '坐姿' : '站姿')}</span>
+              <span class="tag">${S.settings.setsPerAction} 组 × ${S.settings.repsPerSet}</span>
+            </div>
+            <div class="tagrow">
+              ${x.primary.map((m) => `<span class="tag p">${esc(m)}</span>`).join('')}
+            </div>
           </div>
-          <div class="tagrow">
-            ${a.primary.map((m) => `<span class="tag p">${esc(m)}</span>`).join('')}
-            ${a.secondary.map((m) => `<span class="tag s">${esc(m)}</span>`).join('')}
-          </div>
+          <div class="lib-map">${actMaps(x, 76)}</div>
         </div>
-        <div class="lib-map">${actMaps(a, 88)}</div>
-      </div>
-      <div class="sectlabel">发力要点</div>
-      <ul class="list">${a.cues.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
-      <div class="sectlabel">常见错误</div>
-      <ul class="list bad">${a.mistakes.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
-      <div class="sectlabel">呼吸</div>
-      <div style="font-size:13.5px;color:#5C5C5C">${esc(a.breath)}</div>
-    </div>`).join('')}
-  <div class="hint">红色是主发力肌，黄色是协同肌</div>`;
+      </div>`).join('')}
+  `).join('')}
+  <div class="hint">点任意一个动作，看四个视角和发力要点</div>`;
 }
-
-function calTitle() {
-  const ym = calYm || (S?.today || '').slice(0, 7);
-  const [y, m] = ym.split('-');
-  return `${y} 年 ${Number(m)} 月`;
-}
-
-async function fillCalendar() {
-  if (!calYm) calYm = (S?.today || '').slice(0, 7);
-  const month = calYm;
-  let data = calCache.get(month);
-  if (!data) {
-    data = await api(`/api/calendar?month=${month}`);
-    calCache.set(month, data);
-  }
-  const box = document.getElementById('cal');
-  if (!box || !data || !data.days) return;
-  box.innerHTML = calInner(data);
-}
-
-const CAL_LEGEND = [
-  ['full', '三波做完'],
-  ['qualified', '差一波'],
-  ['half', '做了一波'],
-  ['miss', '没做'],
-  ['rest', '休息'],
-];
-
-function calInner(data) {
-  const cells = data.days.map((d) => {
-    const cls = d.status === 'today' ? 'today' : d.status;
-    const tip = d.status === 'future' || d.status === 'before'
-      ? `${d.date}`
-      : `${d.date} · ${d.wavesDone}/${d.wavesTotal} 波 · ${d.reps} 次`;
-    return `<button class="cal-d ${cls} ${calFocus === d.date ? 'focus' : ''}" data-act="cal-day"
-      data-date="${d.date}" title="${tip}">${d.day}</button>`;
-  }).join('');
-
-  // 每月 1 号前面补空格，让周一对齐
-  const lead = data.days.length ? data.days[0].wk : 0;
-  const blanks = Array.from({ length: lead }, () => '<span class="cal-d blank"></span>').join('');
-
-  const focus = calFocus
-    ? (() => {
-        const d = data.days.find((x) => x.date === calFocus);
-        if (!d) return '';
-        const [y, m, dd] = d.date.split('-');
-        const words = { full: '三波都做完了', qualified: '差一波，算达标', half: '做了一波', miss: '这天没动', rest: '休息日', before: '更早的记录没有', future: '还没到', today: '今天' };
-        return `<div class="cal-focus">${Number(m)} 月 ${Number(dd)} 日 · ${words[d.status] || ''}
-          ${d.reps ? ` · ${d.reps} 次` : ''}</div>`;
-      })()
-    : '<div class="cal-focus dim">点一天能看到当天的完成情况</div>';
-
-  const s = data.summary || {};
-  return `
-    <div class="cal-wk">${['一', '二', '三', '四', '五', '六', '日'].map((w) => `<span>${w}</span>`).join('')}</div>
-    <div class="cal-grid">${blanks}${cells}</div>
-    ${focus}
-    <div class="cal-sum">这个月练了 <b>${s.trained || 0}</b> 天 · <b>${s.reps || 0}</b> 次${s.full ? ` · 满勤 ${s.full} 天` : ''}</div>
-    <div class="cal-legend">${CAL_LEGEND.map(([k, t]) => `<i class="lg ${k}"></i>${t}`).join('')}</div>`;
-}
-
 function pageBoard() {
   const t = S.totals;
   const maxReps = Math.max(1, ...S.week.map((w) => w.target || 0));
@@ -740,6 +739,20 @@ app.addEventListener('change', async (ev) => {
   });
   toast('已保存');
   refresh();
+});
+
+app.addEventListener('click', (ev) => {
+  if (ev.target.closest('[data-detail-close]')) {
+    detailId = null;
+    mountDetail();
+    return;
+  }
+  const open = ev.target.closest('[data-detail-open]');
+  if (open && !ev.target.closest('[data-act]')) {
+    detailId = open.dataset.detailOpen;
+    mountDetail();
+    document.querySelector('.detail')?.scrollTo(0, 0);
+  }
 });
 
 app.addEventListener('click', async (ev) => {

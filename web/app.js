@@ -147,13 +147,23 @@ async function loadSvgs() {
   }));
 }
 
+// 3D 烘焙图（WebP 动图）：先只接了三个原型动作，其余仍用 2D SVG
+// 3D 烘焙图暂不启用（观感未通过）：把要用的 id 加进这个集合即可切回来
+const FIG3D_IDS = new Set([]);
+function fig3dHTML(id, v) {
+  if (!FIG3D_IDS.has(id)) return null;
+  return `<img class="fig3d" src="/assets/fig3d/${id}-${v}.webp" alt="">`;
+}
+
 function viewSVGRaw(id, v) {
+  const f = fig3dHTML(id, v);
+  if (f) return f;
   return v === 'side' ? svgCache.get(id) : svg3Cache.get(`${id}-${v}`);
 }
 
 function viewSVG(id) {
   const v = figView.get(id) || 'side';
-  return v === 'side' ? svgCache.get(id) : svg3Cache.get(`${id}-${v}`);
+  return viewSVGRaw(id, v);
 }
 
 startViewTicker();

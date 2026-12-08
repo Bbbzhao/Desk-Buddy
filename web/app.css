@@ -469,3 +469,6 @@ body { display: flex; flex-direction: column; }
 .dv-fig svg { width: 100%; height: 100%; }
 .dv-cap { font-size: 10.5px; color: #9AA39C; font-weight: 700; padding-bottom: 4px; }
 .dv-muscle { display: flex; gap: 10px; justify-content: center; margin-bottom: 8px; }
+
+.fig3d { width: 100%; height: 100%; object-fit: contain; display: block; }
+.dv-fig .fig3d { width: 100%; height: 100%; }

@@ -12,6 +12,7 @@
     "models": "node tools/fetch-models.mjs"
   },
   "dependencies": {
+    "@pixiv/three-vrm": "^3.6.1",
     "three": "^0.160.0"
   }
 }

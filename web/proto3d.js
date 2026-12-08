@@ -14,6 +14,8 @@ const MODELS = {
   adventurer: { file: '/models/men-adventurer.glb', label: '冒险者', height: 1.62 },
   beach: { file: '/models/men-beach.glb', label: '沙滩男', height: 1.62 },
   farmer: { file: '/models/men-farmer.glb', label: '农夫', height: 1.62 },
+  xbot: { file: '/models/Xbot.glb', label: 'Mixamo Xbot', height: 1.72, tint: '#E8E2DA' },
+  soldier: { file: '/models/Soldier.glb', label: 'Mixamo Soldier', height: 1.78, tint: '#E8E2DA' },
   pltchar: { file: '/models/platformer-character.glb', label: '平台跳跃主角', height: 1.5 },
   plthuman: { file: '/models/platformer-humanoid.glb', label: '平台跳跃人形', height: 1.5 },
 };
@@ -21,7 +23,7 @@ const MODELS = {
 
 /* ---------------- 场景 ---------------- */
 const stage = document.getElementById('stage');
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -48,7 +50,7 @@ controls.target.set(0, 0.66, 0);
 
 scene.add(new THREE.HemisphereLight('#FFFFFF', '#DCE4D8', 2.2));
 const key = new THREE.DirectionalLight('#FFFFFF', 2.6);
-key.position.set(2.2, 3.8, 2.8);
+key.position.set(1.7, 5.4, 2.1);
 key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048);
 key.shadow.camera.near = 0.4;
@@ -75,6 +77,18 @@ ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;
 scene.add(ground);
 
+/* --------- 出图模式：?shot=1 透明背景、无 UI，用于离线烘焙 3D 帧 --------- */
+const SHOT = new URLSearchParams(location.search).has('shot');
+if (SHOT) {
+  document.body.classList.add('shot');
+  document.documentElement.style.background = 'transparent';
+  document.body.style.background = 'transparent';
+  renderer.setClearColor(0x000000, 0);
+  scene.background = null;
+  ground.material = new THREE.ShadowMaterial({ color: '#243020', opacity: 0.16 });
+  window.__t = 0.5;
+}
+
 /* ---------------- 椅子（按身高重建） ---------------- */
 const chairMat = new THREE.MeshStandardMaterial({ color: '#E9EEF2', roughness: 0.62, metalness: 0.03 });
 const chair = new THREE.Group();
@@ -94,18 +108,18 @@ function part(w, h, d, x, y, z, color) {
   chairParts.push(m);
   return m;
 }
-function buildChair(seatY, scale = 1) {
+function buildChair(seatY, scale = 1, cx = 0, cz = 0) {
   clearChair();
   const w = 0.46 * scale;
   const d = 0.42 * scale;
-  part(w, 0.055 * scale, d, 0, seatY, 0.0);
-  part(w - 0.03 * scale, 0.03 * scale, d - 0.03 * scale, 0, seatY + 0.042 * scale, 0.0);
+  part(w, 0.055 * scale, d, cx, seatY, cz);
+  part(w - 0.03 * scale, 0.03 * scale, d - 0.03 * scale, cx, seatY + 0.042 * scale, cz);
   for (const [x, z] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {
-    part(0.04 * scale, seatY, 0.04 * scale, x * (w / 2 - 0.035), seatY / 2, z * (d / 2 - 0.045));
+    part(0.04 * scale, seatY, 0.04 * scale, cx + x * (w / 2 - 0.035), seatY / 2, cz + z * (d / 2 - 0.045));
   }
   // 一圈横撑，让凳子不像四根棍子
-  part(w - 0.06 * scale, 0.028 * scale, 0.028 * scale, 0, seatY * 0.42, d / 2 - 0.045);
-  part(w - 0.06 * scale, 0.028 * scale, 0.028 * scale, 0, seatY * 0.42, -d / 2 + 0.045);
+  part(w - 0.06 * scale, 0.028 * scale, 0.028 * scale, cx, seatY * 0.42, cz + d / 2 - 0.045);
+  part(w - 0.06 * scale, 0.028 * scale, 0.028 * scale, cx, seatY * 0.42, cz - d / 2 + 0.045);
 }
 
 /* ---------------- 角色 ---------------- */
@@ -154,59 +168,163 @@ function resolveBones() {
 
 /* ---------------- 肌群锚点 ---------------- */
 function muscleAnchors(B) {
-  const get = (n) => B[n] && B[n].getWorldPosition(new THREE.Vector3());
+  const get = (n) => (B[n] ? B[n].getWorldPosition(new THREE.Vector3()) : null);
   const mid = (n1, n2, off = new THREE.Vector3()) => {
-    const pa = get(n1); const pc = get(n2);
-    if (!pa || !pc) return null;
-    return pa.add(pc).multiplyScalar(0.5).add(off);
+    const a = get(n1);
+    const c = get(n2);
+    if (!a || !c) return null;
+    return a.add(c).multiplyScalar(0.5).add(off);
+  };
+  const at = (n, off) => {
+    const a = get(n);
+    return a ? a.add(off) : null;
+  };
+  const lerp = (n1, n2, k, off) => {
+    const a = get(n1);
+    const c = get(n2);
+    if (!a || !c) return null;
+    return a.lerp(c, k).add(off);
   };
   const out = [];
-  const add = (group, point, radius) => { if (point) out.push({ group, point, radius }); };
-  add('chest', mid('chest', 'neck', new THREE.Vector3(0, 0, 0.035)), 0.16);
-  add('abs', mid('spine', 'chest', new THREE.Vector3(0, 0, 0.04)), 0.14);
-  add('obliques', mid('spine', 'chest', new THREE.Vector3(0.09, 0, 0.015)), 0.09);
-  add('obliques', mid('spine', 'chest', new THREE.Vector3(-0.09, 0, 0.015)), 0.09);
-  add('traps', mid('neck', 'chest', new THREE.Vector3(0, 0.05, -0.02)), 0.1);
-  add('lower-back', mid('spine', 'hips', new THREE.Vector3(0, 0.02, -0.07)), 0.11);
-  for (const s of ['L', 'R']) {
-    const sx = s === 'L' ? 1 : -1;
-    add('front-delts', mid('arm' + s, 'shoulder' + s, new THREE.Vector3(0, 0, 0.05)), 0.075);
-    add('rear-delts', mid('arm' + s, 'shoulder' + s, new THREE.Vector3(0, 0, -0.05)), 0.075);
-    add('biceps', mid('arm' + s, 'fore' + s, new THREE.Vector3(0, 0, 0.03)), 0.07);
-    add('triceps', mid('arm' + s, 'fore' + s, new THREE.Vector3(0, 0, -0.03)), 0.07);
-    add('forearms', mid('fore' + s, 'hand' + s), 0.07);
-    add('lats', mid('chest', 'arm' + s, new THREE.Vector3(-sx * 0.02, -0.04, -0.06)), 0.1);
-    add('glutes', mid('thigh' + s, 'hips', new THREE.Vector3(0, -0.02, -0.06)), 0.09);
-    add('quads', mid('thigh' + s, 'shin' + s, new THREE.Vector3(0, 0, 0.025)), 0.12);
-    add('hamstrings', mid('thigh' + s, 'shin' + s, new THREE.Vector3(0, 0, -0.04)), 0.1);
-    add('calves', mid('shin' + s, 'foot' + s), 0.09);
+  const add = (group, point, radius) => {
+    if (!point) return;
+    const r = Array.isArray(radius) ? radius : [radius, radius, radius];
+    out.push({ group, point, radius: r });
+  };
+  add('traps', mid('neck', 'chest1', new THREE.Vector3(0, 0.03, -0.05)), [0.08, 0.05, 0.085]);
+  add('lower-back', mid('spine', 'hips', new THREE.Vector3(0, 0.015, -0.075)), [0.085, 0.07, 0.085]);
+  for (const s2 of ['L', 'R']) {
+    const sx = s2 === 'L' ? 1 : -1;
+    // 胸分左右两块，中间留一道胸骨缝，才不像一块红围兜
+    add('chest', mid('chest', 'arm' + s2, new THREE.Vector3(0, -0.008, 0.03)), [0.105, 0.085, 0.3]);
+    add('front-delts', mid('arm' + s2, 'shoulder' + s2, new THREE.Vector3(0, 0, 0.035)), [0.06, 0.06, 0.16]);
+    add('rear-delts', mid('arm' + s2, 'shoulder' + s2, new THREE.Vector3(0, 0, -0.035)), [0.06, 0.06, 0.055]);
+    add('biceps', mid('arm' + s2, 'fore' + s2, new THREE.Vector3(0, 0, 0.028)), 0.055);
+    add('triceps', mid('arm' + s2, 'fore' + s2, new THREE.Vector3(0, 0, -0.03)), 0.055);
+    add('forearms', mid('fore' + s2, 'hand' + s2), 0.055);
+    add('lats', lerp('chest', 'hips', 0.34, new THREE.Vector3(sx * 0.105, 0, -0.05)), [0.05, 0.155, 0.07]);
+    add('obliques', lerp('hips', 'chest', 0.5, new THREE.Vector3(sx * 0.075, 0, 0.02)), [0.05, 0.075, 0.3]);
+    add('glutes', mid('thigh' + s2, 'hips', new THREE.Vector3(0, -0.03, -0.06)), 0.08);
+    add('quads', mid('thigh' + s2, 'shin' + s2, new THREE.Vector3(0, 0, 0.02)), 0.1);
+    add('hamstrings', mid('thigh' + s2, 'shin' + s2, new THREE.Vector3(0, 0, -0.035)), 0.085);
+    add('calves', mid('shin' + s2, 'foot' + s2, new THREE.Vector3(0, 0, -0.02)), 0.075);
+    add('shins', mid('shin' + s2, 'foot' + s2, new THREE.Vector3(0, 0, 0.02)), 0.06);
+    for (let row = 0; row < 3; row++) {
+      add('abs', lerp('hips', 'chest', 0.4 + row * 0.19, new THREE.Vector3(sx * 0.032, 0, 0.035)), [0.045, 0.042, 0.3]);
+    }
   }
   return out;
 }
 
-function cacheBindAnchors() {
+function classifyMuscles() {
+  // 只在载入时算一次：把每个顶点经蒙皮 + 世界矩阵变到世界空间，
+  // 再按“离哪块肌肉的锚点最近”打标签。Xbot 这类模型的几何是厘米级、
+  // 骨骼世界坐标是米级，所以必须走 applyBoneTransform 而不是几何局部坐标。
   const anchors = muscleAnchors(rig.bones);
   rig.model.updateMatrixWorld(true);
+  const v = new THREE.Vector3();
+  rig.muscle = [];
   for (const mesh of rig.meshes) {
-    const inv = mesh.matrixWorld.clone().invert();
-    const sc = new THREE.Vector3();
-    mesh.matrixWorld.decompose(new THREE.Vector3(), new THREE.Quaternion(), sc);
-    const k = (Math.abs(sc.x) + Math.abs(sc.y) + Math.abs(sc.z)) / 3 || 1;
-    rig.bind.set(mesh, anchors.map((it) => ({
-      group: it.group,
-      radius: it.radius / k,
-      p: it.point.clone().applyMatrix4(inv),
-    })));
+    const pos = mesh.geometry.attributes.position;
+    const nAttr = mesh.geometry.attributes.normal;
+    const n = pos.count;
+    const id = new Uint8Array(n);
+    const w = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      v.fromBufferAttribute(pos, i);
+      if (mesh.isSkinnedMesh && mesh.applyBoneTransform) mesh.applyBoneTransform(i, v);
+      v.applyMatrix4(mesh.matrixWorld);
+      const nrm = nAttr ? new THREE.Vector3().fromBufferAttribute(nAttr, i).transformDirection(mesh.matrixWorld) : null;
+      let best = 0;
+      let bestI = -1;
+      for (let k = 0; k < anchors.length; k++) {
+        const it = anchors[k];
+        const r = it.radius;
+        const dx = (v.x - it.point.x) / r[0];
+        const dy = (v.y - it.point.y) / r[1];
+        const dz = (v.z - it.point.z) / r[2];
+        const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (d > 1) continue;
+        if (nrm) {
+          if (FRONT_ONLY.has(it.group) && nrm.z < 0.18) continue;
+          if (BACK_ONLY.has(it.group) && nrm.z > -0.18) continue;
+        }
+        const side = MUSCLE_SIDE[it.group] ?? 0;
+        if (side && (v.z - it.point.z) * side < -r[2] * 0.35) continue;
+        let m = 1 - THREE.MathUtils.smoothstep(0.72, 1.0, d);
+      if (it.group === 'chest') m *= THREE.MathUtils.smoothstep(Math.abs(v.x), 0.01, 0.035);
+      if (it.group === 'lats') m *= THREE.MathUtils.smoothstep(Math.abs(v.x), 0.03, 0.062);
+        if (m > best) { best = m; bestI = k; }
+      }
+      if (bestI >= 0) { id[i] = bestI + 1; w[i] = best; }
+    }
+    rig.muscle.push({ mesh, id, w, groups: anchors.map((it) => it.group) });
   }
 }
 
-const MUSCLE_VERT = 'attribute float aPri;\nattribute float aSec;\nvarying float vPri;\nvarying float vSec;\n';
-const MUSCLE_FRAG = 'uniform vec3 uPriColor;\nuniform vec3 uSecColor;\nuniform float uPriAmt;\nuniform float uSecAmt;\nvarying float vPri;\nvarying float vSec;\n';
+// 给素模“穿衣服”：按顶点离哪根骨最近打分区标签（0 皮肤 / 1 上衣 / 2 短裤 / 3 头发 / 4 鞋）
+const BODY_REGION_BONES = [
+  ['head', 3], ['neck', 0], ['chest', 1], ['spine', 1], ['hips', 2],
+  ['thighL', 2], ['thighR', 2], ['shinL', 0], ['shinR', 0], ['footL', 0], ['footR', 0],
+  ['shoulderL', 1], ['shoulderR', 1], ['armL', 0], ['armR', 0], ['foreL', 0], ['foreR', 0],
+  ['handL', 0], ['handR', 0],
+];
+const isHairNormal = (n) => n && (n.y > 0.28 || n.z < -0.25);
+
+function paintBody() {
+  rig.model.updateMatrixWorld(true);
+  const pts = BODY_REGION_BONES
+    .map(([k, r]) => [rig.bones[k], r])
+    .filter(([b]) => b)
+    .map(([b, r]) => [b.getWorldPosition(new THREE.Vector3()), r]);
+  const v = new THREE.Vector3();
+  for (const mesh of rig.meshes) {
+    const pos = mesh.geometry.attributes.position;
+    const nAttr = mesh.geometry.attributes.normal;
+    const reg = new Float32Array(pos.count);
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i);
+      if (mesh.isSkinnedMesh && mesh.applyBoneTransform) mesh.applyBoneTransform(i, v);
+      v.applyMatrix4(mesh.matrixWorld);
+      let best = 1e9;
+      let bestReg = 0;
+      for (const [b, r] of pts) {
+        const d = v.distanceToSquared(b);
+        if (d < best) { best = d; bestReg = r; }
+      }
+      // 头顶和脑后算头发
+      if (bestReg === 3) {
+        const nrm = nAttr ? new THREE.Vector3().fromBufferAttribute(nAttr, i).transformDirection(mesh.matrixWorld) : null;
+        if (!isHairNormal(nrm)) bestReg = 0;
+      }
+      reg[i] = bestReg;
+    }
+    mesh.geometry.setAttribute('aReg', new THREE.BufferAttribute(reg, 1));
+  }
+}
+
+const BODY_COLORS = {
+  uSkin: { value: new THREE.Color('#FFD3AE') },
+  uShirt: { value: new THREE.Color('#58CC02') },
+  uShorts: { value: new THREE.Color('#3D4A3C') },
+  uHair: { value: new THREE.Color('#3A3A3A') },
+  uShoe: { value: new THREE.Color('#333B33') },
+};
+
+const MUSCLE_VERT = 'attribute float aPri;\nattribute float aSec;\nattribute float aReg;\nvarying float vPri;\nvarying float vSec;\nvarying float vReg;\n';
+const MUSCLE_FRAG = 'uniform vec3 uPriColor;\nuniform vec3 uSecColor;\nuniform float uPriAmt;\nuniform float uSecAmt;\nvarying float vPri;\nvarying float vSec;\nvarying float vReg;\nuniform vec3 uSkin;\nuniform vec3 uShirt;\nuniform vec3 uShorts;\nuniform vec3 uHair;\nuniform vec3 uShoe;\n';
 const glow = {
   uPriColor: { value: new THREE.Color('#FF4B4B') },
   uSecColor: { value: new THREE.Color('#FFC800') },
-  uPriAmt: { value: 0.5 },
-  uSecAmt: { value: 0.3 },
+  uPriAmt: { value: 0.95 },
+  uSecAmt: { value: 0.55 },
+};
+
+const FRONT_ONLY = new Set(['chest', 'abs', 'obliques', 'quads', 'shins']);
+const BACK_ONLY = new Set(['lats', 'traps', 'lower-back', 'hamstrings', 'calves', 'glutes']);
+const MUSCLE_SIDE = {
+  chest: 1, abs: 1, obliques: 1, 'front-delts': 1, biceps: 1, quads: 1, shins: 1, forearms: 0,
+  traps: -1, lats: -1, 'rear-delts': -1, triceps: -1, 'lower-back': -1, glutes: -1, hamstrings: -1, calves: -1,
 };
 
 function paintMuscles(name) {
@@ -214,26 +332,16 @@ function paintMuscles(name) {
   if (!ex) return;
   const pri = ex.primary || [];
   const sec = ex.secondary || [];
-  for (const mesh of rig.meshes) {
+  for (const rec of rig.muscle || []) {
+    const { mesh, id, w, groups } = rec;
     const geo = mesh.geometry;
-    const pos = geo.attributes.position;
-    const local = rig.bind.get(mesh) || [];
-    const aPri = new Float32Array(pos.count);
-    const aSec = new Float32Array(pos.count);
-    const v = new THREE.Vector3();
-    for (let i = 0; i < pos.count; i++) {
-      v.fromBufferAttribute(pos, i);
-      let best = 0;
-      let bestName = '';
-      for (const it of local) {
-        const d = v.distanceTo(it.p);
-        if (d > it.radius) continue;
-        const m = THREE.MathUtils.smoothstep(it.radius - d, 0, it.radius * 0.75);
-        if (m > best) { best = m; bestName = it.group; }
-      }
-      if (!best) continue;
-      if (pri.includes(bestName)) aPri[i] = best;
-      else if (sec.includes(bestName)) aSec[i] = best;
+    const aPri = new Float32Array(id.length);
+    const aSec = new Float32Array(id.length);
+    for (let i = 0; i < id.length; i++) {
+      const g = id[i] ? groups[id[i] - 1] : '';
+      if (!g) continue;
+      if (pri.includes(g)) aPri[i] = w[i];
+      else if (sec.includes(g)) aSec[i] = w[i];
     }
     geo.setAttribute('aPri', new THREE.BufferAttribute(aPri, 1));
     geo.setAttribute('aSec', new THREE.BufferAttribute(aSec, 1));
@@ -243,13 +351,14 @@ function paintMuscles(name) {
 /* ---------------- 动作参数（世界方向，角色朝 +Z） ---------------- */
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const SEATED = {
+  neck: [V(0, 1, 0.03), V(0, 1, 0.03)],
   spine: [V(0, 1, 0.05), V(0, 1, 0.05)],
   chest: [V(0, 1, 0.04), V(0, 1, 0.04)],
   upperL: [V(0.26, -1, 0.12), V(0.26, -1, 0.12)],
   foreL: [V(0.16, -0.5, 0.86), V(0.16, -0.5, 0.86)],
-  thighL: [V(0.1, -0.06, 1), V(0.1, -0.06, 1)],
-  shinL: [V(0, -1, 0.06), V(0, -1, 0.06)],
-  footL: [V(0, -0.25, 1), V(0, -0.25, 1)],
+  thighL: [V(0.06, -0.04, 1), V(0.06, -0.04, 1)],
+  shinL: [V(0, -1, 0.02), V(0, -1, 0.02)],
+  footL: [V(0, 0, 1), V(0, 0, 1)],
 };
 
 const EX = {
@@ -260,8 +369,8 @@ const EX = {
     from: { ...SEATED },
     to: {
       ...SEATED,
-      upperL: [V(0.55, -0.2, 0.6), V(0.5, -0.16, 0.6)],
-      foreL: [V(0.12, 0.02, 1), V(0.12, 0.02, 1)],
+      upperL: [V(0.16, -0.05, 0.99), V(0.10, -0.02, 0.99)],
+      foreL: [V(0.05, 0.04, 1), V(0.02, 0.05, 1)],
     },
   },
   'seated-row': {
@@ -299,18 +408,13 @@ const EX = {
 /* ---------------- 摆姿势 ---------------- */
 function aim(bone, child, dir) {
   if (!bone || !child) return;
-  const p0 = new THREE.Vector3();
-  const p1 = new THREE.Vector3();
-  bone.getWorldPosition(p0);
-  child.getWorldPosition(p1);
-  const from = p1.sub(p0);
-  if (from.lengthSq() < 1e-9) return;
-  from.normalize();
-  const to = dir.clone().normalize();
-  const delta = new THREE.Quaternion().setFromUnitVectors(from, to);
-  const worldQ = bone.getWorldQuaternion(new THREE.Quaternion());
-  const parentQ = bone.parent.getWorldQuaternion(new THREE.Quaternion());
-  bone.quaternion.copy(parentQ.invert().multiply(delta.multiply(worldQ)));
+  const local = child.position;
+  if (local.lengthSq() < 1e-12) return;
+  const l = local.clone().normalize();
+  if (l.distanceTo(dir.clone().normalize()) < 1e-4) return;
+  const qp = bone.parent ? bone.parent.getWorldQuaternion(new THREE.Quaternion()) : new THREE.Quaternion();
+  const target = dir.clone().normalize().applyQuaternion(qp.clone().invert());
+  bone.quaternion.setFromUnitVectors(l, target);
   bone.updateMatrixWorld(true);
 }
 
@@ -324,6 +428,7 @@ function ensureFlip() {
 }
 
 function poseAt(ex, t) {
+  if (window.__nopose) return;
   const e = t < 0.5 ? t * 2 : (1 - t) * 2;
   const ease = e * e * (3 - 2 * e);
   const P = ex.from;
@@ -342,6 +447,7 @@ function poseAt(ex, t) {
   const flip = (k) => F[k];
   aim(B.spine, B.chest, pick('spine'));
   aim(B.chest, B.neck, pick('chest'));
+  if (B.neck && B.head) aim(B.neck, B.head, pick('neck'));
   aim(B.armL, B.foreL, pick('upperL', flip('armL')));
   aim(B.foreL, B.handL, pick('foreL', flip('foreL')));
   aim(B.armR, B.foreR, pick('upperL', flip('armR')));
@@ -353,10 +459,24 @@ function poseAt(ex, t) {
   aim(B.footL, B.toeL || B.footL.children[0] || B.footL, pick('footL', flip('footL')));
   aim(B.footR, B.toeR || B.footR.children[0] || B.footR, pick('footR', flip('footR')));
   rig.model.updateMatrixWorld(true);
+  if (window.__dbgon) {
+    const sp = B.spine.getWorldPosition(new THREE.Vector3());
+    const ch = B.chest.getWorldPosition(new THREE.Vector3());
+    const sd = ch.clone().sub(sp).normalize();
+    let d = document.getElementById('dbgout');
+    if (!d) {
+      d = document.createElement('div');
+      d.id = 'dbgout';
+      d.style.cssText = 'position:fixed;left:10px;top:96px;z-index:99;font:16px monospace;background:#111;color:#0f0;padding:8px;white-space:pre';
+      document.body.appendChild(d);
+    }
+    d.textContent = 'spineDir z=' + sd.z.toFixed(2) + ' lean=' + (Math.atan2(sd.z, sd.y) * 180 / Math.PI).toFixed(0) + 'deg' +
+      '\nspineY=' + sp.y.toFixed(2) + ' chestY=' + ch.y.toFixed(2);
+  }
 }
 
-/* ---------------- 弹力带 ---------------- */
-const bandMat = new THREE.MeshStandardMaterial({ color: '#7FB33A', roughness: 0.5, metalness: 0.04 });
+/* ---------------- 弹力带（扁平带身 + 自然下垂） ---------------- */
+const bandMat = new THREE.MeshStandardMaterial({ color: '#86C63C', roughness: 0.6, metalness: 0.02, side: THREE.DoubleSide });
 const bandGroup = new THREE.Group();
 scene.add(bandGroup);
 let bandMeshes = [];
@@ -364,69 +484,103 @@ function clearBand() {
   for (const m of bandMeshes) { bandGroup.remove(m); m.geometry.dispose(); }
   bandMeshes = [];
 }
-function strand(points) {
-  const r = points.r || 0.011;
-  for (let i = 0; i < points.length - 1; i++) {
-    const a = points[i];
-    const b = points[i + 1];
-    const d = b.clone().sub(a);
-    const len = d.length();
-    if (len < 1e-5) continue;
-    const geo = new THREE.CylinderGeometry(r, r, len, 10, 1, true);
-    const m = new THREE.Mesh(geo, bandMat);
-    m.position.copy(a).add(b).multiplyScalar(0.5);
-    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
-    m.castShadow = true;
-    bandGroup.add(m);
-    bandMeshes.push(m);
-    const j = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), bandMat);
-    j.position.copy(b);
-    bandGroup.add(j);
-    bandMeshes.push(j);
+
+// 沿折线生成有厚度的扁平带：宽 W、厚 T，自带 4 个面
+function ribbon(pts, opt = {}) {
+  const W = opt.width ?? 0.046, T = opt.thick ?? 0.009;
+  const clean = [pts[0]];
+  for (let i = 1; i < pts.length; i++) if (pts[i].distanceTo(clean[clean.length - 1]) > 1e-4) clean.push(pts[i]);
+  if (clean.length < 2) return;
+  const curve = new THREE.CatmullRomCurve3(clean, false, 'catmullrom', 0.35);
+  const N = Math.min(64, Math.max(12, Math.round(curve.getLength() / 0.018)));
+  const up = new THREE.Vector3(0, 1, 0);
+  const pos = [], idx = [], rows = [];
+  const push = (v) => { pos.push(v.x, v.y, v.z); return pos.length / 3 - 1; };
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    const pnt = curve.getPoint(t);
+    const tan = curve.getTangent(t).normalize();
+    let side = new THREE.Vector3().crossVectors(tan, up);
+    if (side.lengthSq() < 1e-7) side.set(1, 0, 0);
+    side.normalize();
+    const nrm = new THREE.Vector3().crossVectors(side, tan).normalize();
+    const hw = W / 2, ht = T / 2;
+    rows.push([
+      push(pnt.clone().addScaledVector(side, hw).addScaledVector(nrm, ht)),
+      push(pnt.clone().addScaledVector(side, -hw).addScaledVector(nrm, ht)),
+      push(pnt.clone().addScaledVector(side, -hw).addScaledVector(nrm, -ht)),
+      push(pnt.clone().addScaledVector(side, hw).addScaledVector(nrm, -ht)),
+    ]);
   }
+  for (let i = 0; i < rows.length - 1; i++) {
+    const a = rows[i], b = rows[i + 1];
+    const quad = (x0, y0, x1, y1) => idx.push(x0, y0, y1, x0, y1, x1);
+    quad(a[0], a[1], b[0], b[1]);
+    quad(a[3], a[2], b[3], b[2]);
+    quad(a[0], a[3], b[0], b[3]);
+    quad(a[1], a[2], b[1], b[2]);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(g, opt.mat || bandMat);
+  m.castShadow = true;
+  bandGroup.add(m);
+  bandMeshes.push(m);
 }
+
+const sag = (a, b, k) => a.clone().lerp(b, 0.5).add(new THREE.Vector3(0, -k, 0));
 
 function updateBand(ex) {
   if (!rig.bones.handL) return;
   clearBand();
-  const l = rig.bones.handL.getWorldPosition(new THREE.Vector3());
-  const r = rig.bones.handR.getWorldPosition(new THREE.Vector3());
+  const B = rig.bones;
+  const l = B.handL.getWorldPosition(new THREE.Vector3());
+  const r = B.handR.getWorldPosition(new THREE.Vector3());
   const cfg = ex.band;
   if (!cfg) return;
+
   if (cfg.type === 'feet') {
-    const B = rig.bones;
     const fL = B.footL.getWorldPosition(new THREE.Vector3());
     const fR = B.footR.getWorldPosition(new THREE.Vector3());
-    const a = fL.clone().add(fR).multiplyScalar(0.5).add(new THREE.Vector3(0, 0.04, 0.10));
-    const midL = l.clone().lerp(a, 0.5).add(new THREE.Vector3(0.02, 0, 0.03));
-    const midR = r.clone().lerp(a, 0.5).add(new THREE.Vector3(-0.02, 0, 0.03));
-    strand([l, midL, a]);
-    strand([r, midR, a]);
+    const mid = fL.clone().lerp(fR, 0.5).add(new THREE.Vector3(0, 0.03, 0.13));
+    ribbon([fL.clone().add(new THREE.Vector3(0, 0.03, 0.09)), mid, fR.clone().add(new THREE.Vector3(0, 0.03, 0.09))]);
+    ribbon([l, sag(l, mid, 0.03), mid]);
+    ribbon([r, sag(r, mid, 0.03), mid]);
   } else if (cfg.type === 'anchor') {
     const a = new THREE.Vector3(...cfg.at);
-    const midL = l.clone().lerp(a, 0.5).add(new THREE.Vector3(0, 0.02, 0));
-    const midR = r.clone().lerp(a, 0.5).add(new THREE.Vector3(0, 0.02, 0));
-    strand([l, midL, a]);
-    strand([r, midR, a]);
+    ribbon([l, sag(l, a, 0.02), a]);
+    ribbon([r, sag(r, a, 0.02), a]);
   } else {
-    // 每只手各一条：先绕到体侧，再贴着后背汇合
-    const B = rig.bones;
+    // 一条带子从左手绕到背后再到右手（贴胸高度、贴住躯干）
     const chest = B.chest.getWorldPosition(new THREE.Vector3());
     const shL = B.shoulderL.getWorldPosition(new THREE.Vector3());
     const shR = B.shoulderR.getWorldPosition(new THREE.Vector3());
-    const y = (l.y + r.y) * 0.5 + 0.02;
-    const gap = Math.max(0.32, Math.abs(shL.x) * 3.2);
-    const bk = new THREE.Vector3(0, y - 0.01, chest.z - (cfg.depth || 0.22));
-    const path = (h, sx) => {
-      const x = gap * sx;
-      return [
-        h,
-        new THREE.Vector3(x, y + 0.02, chest.z + 0.10),
-        new THREE.Vector3(x * 0.98, y - 0.02, chest.z - 0.18),
-        new THREE.Vector3(0, y - 0.03, chest.z - 0.28),
-      ];
-    };
-    strand(path(r, Math.sign(r.x) || -1));
+    const halfW = Math.max(Math.abs(shL.x), Math.abs(shR.x)) + 0.105;
+    const y = (l.y + r.y) * 0.5;
+    const zBack = chest.z - (cfg.depth ?? 0.26);
+    const sL = Math.sign(l.x) || 1;
+    const sR = Math.sign(r.x) || -1;
+    ribbon([
+      l,
+      new THREE.Vector3(sL * (halfW + 0.015), y - 0.005, chest.z - 0.02),
+      new THREE.Vector3(sL * (halfW - 0.01), y - 0.02, chest.z - 0.07),
+      new THREE.Vector3(sL * halfW * 0.55, y - 0.085, zBack),
+      new THREE.Vector3(0, y - 0.09, zBack - 0.012),
+      new THREE.Vector3(sR * halfW * 0.55, y - 0.085, zBack),
+      new THREE.Vector3(sR * (halfW - 0.01), y - 0.02, chest.z - 0.07),
+      new THREE.Vector3(sR * (halfW + 0.015), y - 0.005, chest.z - 0.02),
+      r,
+    ], { width: cfg.width ?? 0.072 });
+    // 手上那一小圈（抓住带子）
+    for (const h of [l, r]) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.028, 0.011, 8, 18), bandMat);
+      ring.position.copy(h);
+      ring.lookAt(h.clone().add(new THREE.Vector3(0, 0, 1)));
+      bandGroup.add(ring);
+      bandMeshes.push(ring);
+    }
   }
 }
 
@@ -470,16 +624,20 @@ function loadModel(key) {
         const mats = Array.isArray(o.material) ? o.material : [o.material];
         for (const m of mats) {
           if (!m || rig.bodyMats.includes(m)) continue;
+          if (meta.tint && m.color) m.color.set(meta.tint);
           rig.bodyMats.push(m);
           m.onBeforeCompile = (shader) => {
-            Object.assign(shader.uniforms, glow);
+            Object.assign(shader.uniforms, glow, BODY_COLORS);
             shader.vertexShader = MUSCLE_VERT + shader.vertexShader.replace(
               '#include <begin_vertex>',
-              '#include <begin_vertex>\n  vPri = aPri;\n  vSec = aSec;',
+              '#include <begin_vertex>\n  vPri = aPri;\n  vSec = aSec;\n  vReg = aReg;',
             );
             shader.fragmentShader = MUSCLE_FRAG + shader.fragmentShader.replace(
+              '#include <color_fragment>',
+              '#include <color_fragment>\n  vec3 bodyBase = vReg < 0.5 ? vec3(1.0) : (vReg < 1.5 ? uShirt : (vReg < 2.5 ? uShorts : (vReg < 3.5 ? uHair : vec3(1.0))));\n  diffuseColor.rgb = bodyBase;\n  diffuseColor.rgb = mix(diffuseColor.rgb, uSecColor, clamp(vSec * uSecAmt * 0.85, 0.0, 1.0));\n  diffuseColor.rgb = mix(diffuseColor.rgb, uPriColor, clamp(vPri * uPriAmt * 0.85, 0.0, 1.0));',
+            ).replace(
               '#include <emissivemap_fragment>',
-              '#include <emissivemap_fragment>\n  totalEmissiveRadiance += uPriColor * vPri * uPriAmt + uSecColor * vSec * uSecAmt;',
+              '#include <emissivemap_fragment>\n  totalEmissiveRadiance += (uPriColor * vPri * uPriAmt + uSecColor * vSec * uSecAmt) * 0.3;',
             );
           };
           m.needsUpdate = true;
@@ -489,7 +647,6 @@ function loadModel(key) {
 
     model.updateMatrixWorld(true);
     rig.bones = resolveBones();
-    cacheBindAnchors();
 
     // 归一化尺寸
     const bbox = new THREE.Box3().setFromObject(model);
@@ -501,6 +658,8 @@ function loadModel(key) {
 
     scene.add(model);
     model.updateMatrixWorld(true);
+    classifyMuscles();
+    paintBody();
 
     // 量一下骨骼长度，用来摆椅子和姿势
     const P = (b) => b.getWorldPosition(new THREE.Vector3());
@@ -512,6 +671,7 @@ function loadModel(key) {
     buildBar();
     buildModelBar();
     applyExercise(currentEx);
+    fitCamera();
     animate();
   }, undefined, (err) => {
     tip.textContent = '模型加载失败：' + (err?.message || err);
@@ -528,17 +688,29 @@ function applyExercise(id) {
 
   // 摆好静止姿势，脚落地
   poseAt(ex, 0);
-  const footY = footLowest();
-  rig.model.position.y -= footY;
+  rig.model.position.y -= poseBounds().minY;
+  // 坐姿：不做重心平移（没有椅子，但姿势仍是坐着）
   rig.model.updateMatrixWorld(true);
   poseAt(ex, 0);
-  const hipsY = rig.bones.hips.getWorldPosition(new THREE.Vector3()).y;
-  buildChair(hipsY - 0.07, Math.max(0.92, hipsY * 1.9));
+  const hip = rig.bones.hips.getWorldPosition(new THREE.Vector3());
+  const legLen = (rig.lengths.thigh || 0.42) + (rig.lengths.shin || 0.42);
+  clearChair(); // 3D 样张不画椅子，但姿势仍是坐姿
   paintMuscles(id);
   for (const m of rig.bodyMats) m.needsUpdate = true;
   updateBand(ex);
   for (const b of document.querySelectorAll('#bar button')) b.classList.toggle('on', b.dataset.ex === id);
   startTime = performance.now();
+}
+
+function poseBounds() {
+  const B = rig.bones;
+  const v = new THREE.Vector3();
+  const pts = [];
+  const add = (b, dy = 0) => { if (b) pts.push(b.getWorldPosition(v.clone()).y + dy); };
+  add(B.footL, -0.05); add(B.footR, -0.05);
+  add(B.head, 0.14); add(B.handL, 0.04); add(B.handR, 0.04);
+  if (!pts.length) return { minY: 0, maxY: 1.6 };
+  return { minY: Math.min(...pts), maxY: Math.max(...pts) };
 }
 
 function footLowest() {
@@ -577,17 +749,33 @@ function buildModelBar() {
 
 const VIEWS = { front: 0, quarter: 40, side: 90, back: 180 };
 let camGoal = null;
+let camRadius = 3.45;
+let currentView = 'quarter';
 function setView(name) {
+  currentView = name;
   for (const b of document.querySelectorAll('#views button')) b.classList.toggle('on', b.dataset.view === name);
   const az = THREE.MathUtils.degToRad(VIEWS[name] ?? 40);
-  const radius = 3.45;
-  camGoal = new THREE.Vector3(Math.sin(az) * radius, controls.target.y + 0.34, Math.cos(az) * radius);
+  const radius = camRadius;
+  camGoal = new THREE.Vector3(Math.sin(az) * radius, controls.target.y + 0.22, Math.cos(az) * radius);
+  camera.position.copy(camGoal);
+  camGoal = null;
+  controls.update();
 }
 document.getElementById('views').addEventListener('click', (ev) => {
   const b = ev.target.closest('button[data-view]');
   if (b) setView(b.dataset.view);
 });
 setView('quarter');
+
+function fitCamera() {
+  const pb = poseBounds();
+  const cy = (pb.minY + pb.maxY) / 2;
+  const h = pb.maxY - pb.minY;
+  const fov = (camera.fov * Math.PI) / 180;
+  camRadius = (h / (2 * Math.tan(fov / 2))) * 1.66;
+  controls.target.set(0, cy - h * 0.04, 0);
+  setView(currentView);
+}
 
 /* ---------------- 循环 ---------------- */
 let lastTick = 0;
@@ -647,9 +835,15 @@ window.__bones = () => Object.entries(rig.bones).map(([k,b]) => k + '=' + b.name
 window.__hands = () => [rig.bones.handL, rig.bones.handR].map((b) => { const v = b.getWorldPosition(new THREE.Vector3()); return v.toArray().map((x) => x.toFixed(2)).join(','); }).join('  |  ');
 window.__mus = () => rig.bodyMats.map((m) => (m.userData.pri || 0) + '/' + (m.userData.sec || 0)).join(' ; ') + ' | meshes=' + rig.meshes.length + ' mats=' + rig.bodyMats.length;
 window.__mus2 = () => rig.meshes.map((m) => { const a = m.geometry.attributes.aPri; if (!a) return 'none'; let mx = 0; for (const x of a.array) if (x > mx) mx = x; return a.count + ':' + mx.toFixed(2) + '/' + (m.material.name || '?'); }).join(' ; ');
+window.__dbgMus = () => { const m = rig.meshes[0]; const g = m.geometry; g.computeBoundingBox(); const bb = g.boundingBox; const l = rig.bind.get(m) || []; return JSON.stringify({ meshes: rig.meshes.length, bindN: l.length, sample: l.slice(0,3).map(x=>[x.group, +x.radius.toFixed(3), x.p.toArray().map(v=>+v.toFixed(2))]), bbox: [bb.min.toArray().map(v=>+v.toFixed(2)), bb.max.toArray().map(v=>+v.toFixed(2))], aPri: !!m.geometry.attributes.aPri }); };
+window.__probeV = () => { const m = rig.meshes[1] || rig.meshes[0]; const T = THREE; const v0 = new T.Vector3().fromBufferAttribute(m.geometry.attributes.position, 0); const v1 = v0.clone(); if (m.applyBoneTransform) m.applyBoneTransform(0, v1); const v2 = v1.clone().applyMatrix4(m.matrixWorld); const sc = new T.Vector3(); m.matrixWorld.decompose(new T.Vector3(), new T.Quaternion(), sc); const w = (n) => { const b = rig.bones[n]; return b ? b.getWorldPosition(new T.Vector3()).toArray().map(x=>+x.toFixed(2)) : null; }; return JSON.stringify({ local: v0.toArray().map(x=>+x.toFixed(2)), skinned: v1.toArray().map(x=>+x.toFixed(2)), world: v2.toArray().map(x=>+x.toFixed(2)), scale: sc.toArray().map(x=>+x.toFixed(3)), hips: w('hips'), head: w('head'), chest: w('chest'), skinnedMesh: !!m.isSkinnedMesh }); };
+window.__skin = () => JSON.stringify(rig.meshes.map(m => ({ name: m.name, skinned: !!m.isSkinnedMesh, bones: m.skeleton ? m.skeleton.bones.length : 0, hasSkinIndex: !!m.geometry.attributes.skinIndex, count: m.geometry.attributes.position.count, handInSkel: m.skeleton ? m.skeleton.bones.some(b => /LeftHand$/.test(b.name)) : false })));
 window.__hideBody = (v) => { rig.model.visible = !v; };
 window.__side = () => ['shoulderL','shoulderR','armL','armR','foreL','foreR','handL','handR'].map((k) => k + '=' + (rig.bones[k] ? rig.bones[k].getWorldPosition(new THREE.Vector3()).x.toFixed(2) : '?')).join(' ');
 window.__joints = () => ['shoulderL','armL','foreL','handL','chest','hips'].map((k) => { const p = rig.bones[k].getWorldPosition(new THREE.Vector3()); return k + '=' + [p.x,p.y,p.z].map((n) => n.toFixed(2)).join(','); }).join(' | ');
+window.__bmap = () => Object.entries(rig.bones).map(([k, b]) => k + '=' + b.name).join(' ');
+window.__size = () => { const bb = new THREE.Box3().setFromObject(rig.model); return 'h=' + (bb.max.y - bb.min.y).toFixed(2) + ' scale=' + rig.model.scale.x.toFixed(3) + ' minY=' + bb.min.y.toFixed(2) + ' maxY=' + bb.max.y.toFixed(2); };
+window.__ba = () => rig.bones.armL;
 window.__setup = () => loadModel(currentModel);
 
 loadModel(currentModel);

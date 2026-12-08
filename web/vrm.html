@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>VRM 样张 · 久坐搭子</title>
+<style>
+  :root { --green: #58CC02; --ink: #3C3C3C; --sub: #8A8A8A; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #F7F9F6; color: var(--ink);
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+  #app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+  #stage { position: relative; flex: 1; min-height: 0; }
+  canvas { display: block; width: 100%; height: 100%; }
+  .hud { position: absolute; left: 16px; top: 14px; pointer-events: none; }
+  .hud h1 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: .2px; }
+  .hud p { margin: 4px 0 0; font-size: 11.5px; color: var(--sub); }
+  .views { position: absolute; right: 14px; top: 14px; display: flex; gap: 6px; }
+  .views button { border: 0; background: #fff; color: #6B7A6A; font: inherit; font-size: 11.5px;
+    font-weight: 700; padding: 6px 10px; border-radius: 10px; cursor: pointer;
+    box-shadow: 0 1px 0 #E3E8E1, 0 0 0 1.5px #EDF1EC inset; }
+  .views button.on { background: var(--green); color: #fff; box-shadow: 0 2px 0 #46A302; }
+  .models { display: flex; gap: 6px; padding: 8px 14px 0; overflow-x: auto; background: #fff; border-top: 1.5px solid #EDF1EC; }
+  .models button { flex: none; border: 0; background: #F4F6F2; color: #7A8677; font: inherit; font-size: 10.5px; font-weight: 700; padding: 5px 9px; border-radius: 8px; cursor: pointer; }
+  .models button.on { background: #EEF6E4; color: #4C6B22; box-shadow: 0 0 0 1.5px #B7D98A inset; }
+  .bar { display: flex; gap: 8px; padding: 10px 14px 14px; overflow-x: auto; background: #fff; border-top: 1.5px solid #EDF1EC; }
+  .bar button { flex: none; border: 0; background: #F3F6F1; color: #55604F; font: inherit;
+    font-size: 12px; font-weight: 700; padding: 8px 12px; border-radius: 11px; cursor: pointer; }
+  .bar button.on { background: #E9F8D8; color: #3E6B00; box-shadow: 0 0 0 2px var(--green) inset; }
+  #note { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
+    font-size: 11px; color: #9AA79A; background: rgba(255,255,255,.86); padding: 4px 10px;
+    border-radius: 9px; pointer-events: none; }
+  #loading { position: absolute; inset: 0; display: grid; place-items: center;
+    font-size: 12.5px; color: var(--sub); background: #F7F9F6; }
+  #tips { position: absolute; left: 14px; bottom: 34px; font-size: 10.5px; color: #A9B4A6; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <div id="loading">正在加载模型…</div>
+    <div class="hud">
+      <h1 id="exname">坐姿推胸</h1>
+      <p id="exmeta">胸大肌 · 三角肌前束 · 肱三头肌</p>
+    </div>
+    <div class="views" id="views">
+      <button data-view="front">正面</button>
+      <button data-view="quarter" class="on">斜角</button>
+      <button data-view="side">侧面</button>
+      <button data-view="back">背面</button>
+    </div>
+    <div id="note">按住拖动可以转视角，滚轮缩放</div>
+    <div id="tips"></div>
+  </div>
+  <div class="models" id="models">
+    <button data-model="sampleA" class="on">VRoid 官方样例 A</button>
+  </div>
+  <div class="bar" id="bar">
+    <button data-ex="seated-press" class="on">坐姿推胸</button>
+    <button data-ex="seated-row">坐姿划船</button>
+    <button data-ex="seated-crunch">坐姿卷腹</button>
+  </div>
+</div>
+<script type="importmap">
+{ "imports": {
+  "three": "/vendor/three.module.js",
+  "three/addons/": "/vendor/addons/",
+  "@pixiv/three-vrm": "/vendor/three-vrm.module.min.js"
+} }
+</script>
+<script type="module" src="/web/vrm.js"></script>
+</body>
+</html>

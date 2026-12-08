@@ -6,8 +6,8 @@ from PIL import Image
 SRC = 'tmp/frames'
 DST = 'assets/fig3d'
 os.makedirs(DST, exist_ok=True)
-PAD = 6
-WIDTH = 190
+PAD = 3
+WIDTH = 200
 
 
 def content_bbox(frames):

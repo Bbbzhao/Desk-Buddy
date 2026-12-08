@@ -14,8 +14,8 @@ const MODELS = {
   adventurer: { file: '/models/men-adventurer.glb', label: '冒险者', height: 1.62 },
   beach: { file: '/models/men-beach.glb', label: '沙滩男', height: 1.62 },
   farmer: { file: '/models/men-farmer.glb', label: '农夫', height: 1.62 },
-  xbot: { file: '/models/Xbot.glb', label: 'Mixamo Xbot', height: 1.72, tint: '#E8E2DA' },
-  soldier: { file: '/models/Soldier.glb', label: 'Mixamo Soldier', height: 1.78, tint: '#E8E2DA' },
+  xbot: { file: '/models/Xbot.glb', label: 'Mixamo Xbot', height: 1.72, tint: '#D8D0C4' },
+  soldier: { file: '/models/Soldier.glb', label: 'Mixamo Soldier', height: 1.78, tint: '#D8D0C4' },
   pltchar: { file: '/models/platformer-character.glb', label: '平台跳跃主角', height: 1.5 },
   plthuman: { file: '/models/platformer-humanoid.glb', label: '平台跳跃人形', height: 1.5 },
 };
@@ -29,7 +29,7 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 0.9;
 stage.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
@@ -48,8 +48,8 @@ controls.minPolarAngle = 0.6;
 controls.maxPolarAngle = 1.6;
 controls.target.set(0, 0.66, 0);
 
-scene.add(new THREE.HemisphereLight('#FFFFFF', '#DCE4D8', 2.2));
-const key = new THREE.DirectionalLight('#FFFFFF', 2.6);
+scene.add(new THREE.HemisphereLight('#FFFFFF', '#C9D3C6', 1.15));
+const key = new THREE.DirectionalLight('#FFF6EC', 2.3);
 key.position.set(1.7, 5.4, 2.1);
 key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048);
@@ -62,10 +62,10 @@ key.shadow.camera.bottom = -0.6;
 key.shadow.bias = -0.001;
 key.shadow.radius = 3.5;
 scene.add(key);
-const fill = new THREE.DirectionalLight('#E8F4DC', 0.9);
+const fill = new THREE.DirectionalLight('#E8F4DC', 0.55);
 fill.position.set(-2.6, 1.6, 1.4);
 scene.add(fill);
-const rim = new THREE.DirectionalLight('#DFF0FF', 0.7);
+const rim = new THREE.DirectionalLight('#DCEAFF', 1.35);
 rim.position.set(-1.4, 2.2, -2.6);
 scene.add(rim);
 
@@ -491,7 +491,7 @@ function clearBand() {
 
 // 沿折线生成有厚度的扁平带：宽 W、厚 T，自带 4 个面
 function ribbon(pts, opt = {}) {
-  const W = opt.width ?? 0.046, T = opt.thick ?? 0.009;
+  const W = opt.width ?? 0.03, T = opt.thick ?? 0.007;
   const clean = [pts[0]];
   for (let i = 1; i < pts.length; i++) if (pts[i].distanceTo(clean[clean.length - 1]) > 1e-4) clean.push(pts[i]);
   if (clean.length < 2) return;
@@ -562,22 +562,21 @@ function updateBand(ex) {
     const shL = B.shoulderL.getWorldPosition(new THREE.Vector3());
     const shR = B.shoulderR.getWorldPosition(new THREE.Vector3());
     const halfW = Math.max(Math.abs(shL.x), Math.abs(shR.x)) + 0.028;
-    const y = chest.y - 0.045;
+    const y = (shL.y + shR.y) * 0.5 - 0.075;
     const zBack = chest.z - (cfg.depth ?? 0.128);
     const sL = Math.sign(l.x) || 1;
     const sR = Math.sign(r.x) || -1;
-    const bow = (sgn, w, dy, z) => new THREE.Vector3(sgn * w, y + dy, z);
+    // 两条带子从手伸到背后同一点：中间那段被躯干挡住，就自然成了「绕背」
+    const mid = new THREE.Vector3(0, y - 0.012, zBack - 0.004);
     ribbon([
       l,
-      bow(sL, halfW + 0.085, -0.045, chest.z + (l.z - chest.z) * 0.42),
-      bow(sL, halfW + 0.022, -0.028, chest.z - 0.035),
-      bow(sL, halfW * 0.60, -0.022, zBack),
-      new THREE.Vector3(0, y - 0.026, zBack - 0.006),
-      bow(sR, halfW * 0.60, -0.022, zBack),
-      bow(sR, halfW + 0.022, -0.028, chest.z - 0.035),
-      bow(sR, halfW + 0.085, -0.045, chest.z + (r.z - chest.z) * 0.42),
+      new THREE.Vector3(sL * 0.09, y - 0.004, chest.z - 0.012),
+      new THREE.Vector3(sL * (halfW + 0.012), y - 0.012, zBack),
+      mid,
+      new THREE.Vector3(sR * (halfW + 0.012), y - 0.012, zBack),
+      new THREE.Vector3(sR * 0.09, y - 0.004, chest.z - 0.012),
       r,
-], { width: cfg.width ?? 0.058 });
+]);
     // 手上那一小圈（抓住带子）
     for (const h of [l, r]) {
       const ring = new THREE.Mesh(new THREE.TorusGeometry(0.028, 0.011, 8, 18), bandMat);

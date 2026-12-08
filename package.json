@@ -8,6 +8,10 @@
   "scripts": {
     "start": "node server.mjs",
     "svg": "node tools/gen-svg.mjs",
-    "views": "node tools/front-view.mjs && node tools/quarter-view.mjs"
+    "views": "node tools/front-view.mjs && node tools/quarter-view.mjs",
+    "models": "node tools/fetch-models.mjs"
+  },
+  "dependencies": {
+    "three": "^0.160.0"
   }
 }

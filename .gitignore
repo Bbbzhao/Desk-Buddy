@@ -1,5 +1,7 @@
 data/
 tmp/
 .tmp-shot-profile/
+.tmp-shot-profile3d/
 node_modules/
 *.log
+models/

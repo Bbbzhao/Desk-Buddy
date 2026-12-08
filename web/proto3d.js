@@ -246,8 +246,8 @@ function classifyMuscles() {
         const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
         if (d > 1) continue;
         if (nrm) {
-          if (FRONT_ONLY.has(it.group) && nrm.z < 0.18) continue;
-          if (BACK_ONLY.has(it.group) && nrm.z > -0.18) continue;
+          if (FRONT_ONLY.has(it.group) && nrm.z < (FRONT_Z[it.group] ?? 0.18)) continue;
+          if (BACK_ONLY.has(it.group) && nrm.z > -(BACK_Z[it.group] ?? 0.18)) continue;
         }
         const side = MUSCLE_SIDE[it.group] ?? 0;
         if (side && (v.z - it.point.z) * side < -r[2] * 0.35) continue;
@@ -321,6 +321,9 @@ const glow = {
 };
 
 const FRONT_ONLY = new Set(['chest', 'abs', 'obliques', 'quads', 'shins']);
+// 每块肌肉单独一格「法线朝前的程度」：胸最严，不然从背后也能看见胸口一片红
+const FRONT_Z = { chest: 0.40, abs: 0.32, obliques: 0.20, quads: 0.15, shins: 0.15 };
+const BACK_Z = { lats: 0.26, traps: 0.28, 'lower-back': 0.26, hamstrings: 0.18, calves: 0.15, glutes: 0.15 };
 const BACK_ONLY = new Set(['lats', 'traps', 'lower-back', 'hamstrings', 'calves', 'glutes']);
 const MUSCLE_SIDE = {
   chest: 1, abs: 1, obliques: 1, 'front-delts': 1, biceps: 1, quads: 1, shins: 1, forearms: 0,
@@ -436,7 +439,7 @@ const EX = {
   'straight-pulldown': {
     name: '直臂下压', meta: '背阔肌 · 大圆肌 · 肱三头长头',
     primary: ['lats'], secondary: ['triceps'],
-    band: { type: 'feet' },
+    band: { type: 'feet-side' },
     from: {
       ...SEATED,
       upperL: [V(0.35, 0.55, 0.76), V(0.35, 0.55, 0.76)],
@@ -451,7 +454,7 @@ const EX = {
   'shoulder-press': {
     name: '站姿肩推', meta: '三角肌 · 肱三头肌',
     primary: ['front-delts'], secondary: ['triceps', 'traps'],
-    band: { type: 'feet' },
+    band: { type: 'feet-side' },
     from: {
       ...STAND,
       upperL: [V(0.55, -0.30, -0.10), V(0.55, -0.30, -0.10)],
@@ -466,7 +469,7 @@ const EX = {
   'lateral-raise': {
     name: '站姿侧平举', meta: '三角肌中束',
     primary: ['front-delts'], secondary: ['traps'],
-    band: { type: 'feet' },
+    band: { type: 'feet-side' },
     from: {
       ...STAND,
       upperL: [V(0.22, -0.95, 0.05), V(0.22, -0.95, 0.05)],
@@ -474,8 +477,8 @@ const EX = {
     },
     to: {
       ...STAND,
-      upperL: [V(0.95, 0.05, 0.02), V(0.95, 0.05, 0.02)],
-      foreL: [V(0.86, 0.30, 0.05), V(0.86, 0.30, 0.05)],
+      upperL: [V(0.94, 0.20, 0.02), V(0.94, 0.20, 0.02)],
+      foreL: [V(0.84, 0.44, 0.05), V(0.84, 0.44, 0.05)],
     },
   },
   'external-rotation': {
@@ -484,13 +487,13 @@ const EX = {
     band: { type: 'feet' },
     from: {
       ...SEATED,
-      upperL: [V(0.35, -0.90, 0.10), V(0.35, -0.90, 0.10)],
-      foreL: [V(0.55, -0.10, 0.83), V(0.55, -0.10, 0.83)],
+      upperL: [V(0.26, -0.95, 0.08), V(0.26, -0.95, 0.08)],
+      foreL: [V(0.82, -0.08, 0.56), V(0.82, -0.08, 0.56)],
     },
     to: {
       ...SEATED,
-      upperL: [V(0.35, -0.90, 0.10), V(0.35, -0.90, 0.10)],
-      foreL: [V(0.90, 0.05, -0.42), V(0.90, 0.05, -0.42)],
+      upperL: [V(0.26, -0.95, 0.08), V(0.26, -0.95, 0.08)],
+      foreL: [V(0.58, 0.06, -0.81), V(0.58, 0.06, -0.81)],
     },
   },
   'seated-curl': {
@@ -698,6 +701,19 @@ function updateBand(ex) {
     ribbon([fL.clone().add(new THREE.Vector3(0, 0.03, 0.09)), mid, fR.clone().add(new THREE.Vector3(0, 0.03, 0.09))]);
     ribbon([l, sag(l, mid, 0.018), mid]);
     ribbon([r, sag(r, mid, 0.018), mid]);
+  } else if (cfg.type === 'feet-side') {
+    // 手举得比胸口高（肩推、侧平举、直臂下压）：两条带子各自沿身体外侧落到同侧脚边，
+    // 不走中间那个点，否则会横穿躯干
+    const gL = B.footL.getWorldPosition(new THREE.Vector3());
+    const gR = B.footR.getWorldPosition(new THREE.Vector3());
+    for (const [h, f] of [[l, gL], [r, gR]]) {
+      const foot = f.clone().add(new THREE.Vector3(Math.sign(f.x - h.x) * 0.02, 0.03, 0.06));
+      const knee = foot.clone();
+      knee.y *= 0.55;
+      knee.x = h.x * 0.85 + foot.x * 0.15;
+      knee.z = Math.max(h.z * 0.5, 0.16);
+      ribbon([h, knee, foot]);
+    }
   } else if (cfg.type === 'anchor') {
     const a = new THREE.Vector3(...cfg.at);
     ribbon([l, sag(l, a, 0.02), a]);

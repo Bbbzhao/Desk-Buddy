@@ -148,8 +148,7 @@ async function loadSvgs() {
   }));
 }
 
-// 3D 烘焙图（WebP 动图）：先只接了三个原型动作，其余仍用 2D SVG
-// 3D 烘焙图暂不启用（观感未通过）：把要用的 id 加进这个集合即可切回来
+// 3D 烘焙图（WebP 动图，12 个动作都有；不在集合里的会退回 2D SVG）
 const FIG3D_IDS = new Set(['seated-press','seated-row','seated-crunch','seated-fly','straight-pulldown','shoulder-press','lateral-raise','external-rotation','seated-curl','seated-triceps','seated-antirotation','chest-opener']);
 function fig3dHTML(id, v) {
   if (!FIG3D_IDS.has(id)) return null;

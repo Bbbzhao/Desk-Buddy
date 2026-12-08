@@ -26,7 +26,8 @@ def content_bbox(frames):
 
 def pack(ex_id, view):
     frames = []
-    for i in range(6):
+    n = len([f for f in os.listdir(SRC) if f.startswith(f"{ex_id}-{view}-")])
+    for i in range(n):
         p = os.path.join(SRC, f'{ex_id}-{view}-{i}.png')
         if not os.path.exists(p):
             return None
@@ -52,7 +53,7 @@ def pack(ex_id, view):
     nh = round(h * WIDTH / w)
     small = [f.resize((WIDTH, nh), Image.LANCZOS) for f in cropped]
     out = os.path.join(DST, f'{ex_id}-{view}.webp')
-    small[0].save(out, save_all=True, append_images=small[1:], duration=400,
+    small[0].save(out, save_all=True, append_images=small[1:], duration=200,
                   loop=0, quality=82, method=4, lossless=False)
     return out, w, h, os.path.getsize(out)
 

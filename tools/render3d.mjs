@@ -13,7 +13,8 @@ const EX_IDS = process.argv.slice(2).length
   ? process.argv.slice(2)
   : ['seated-press', 'seated-row', 'seated-crunch'];
 const VIEWS = ['front', 'quarter', 'side', 'back'];
-const FRAMES = [0, 0.17, 0.33, 0.5, 0.67, 0.83];
+const N = 12; // 12 帧一循环，400ms/帧太卡，改成 200ms
+const FRAMES = Array.from({ length: N }, (_, i) => +(i / N).toFixed(4));
 const W = 300;
 const H = 360;
 const OUT = resolve('tmp/frames');

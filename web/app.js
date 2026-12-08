@@ -127,6 +127,7 @@ function fly(x, y, text) {
 const VIEW_LABEL = { front: '正面', side: '侧面', back: '背面', quarter: '斜角' };
 // 点一下切下一个视角；顺序 = 侧面 → 斜角 → 正面 → 背面
 const VIEW_ORDER = ['side', 'quarter', 'front', 'back'];
+const START_VIEW = 'quarter'; // 3D 动图从斜角起，站姿动作的侧面太瘦
 const VIEWS_ALL = ['side', 'quarter', 'front', 'back'];
 let detailId = null;   // 正在看详情的动作 id
 const figView = new Map();
@@ -149,7 +150,7 @@ async function loadSvgs() {
 
 // 3D 烘焙图（WebP 动图）：先只接了三个原型动作，其余仍用 2D SVG
 // 3D 烘焙图暂不启用（观感未通过）：把要用的 id 加进这个集合即可切回来
-const FIG3D_IDS = new Set(['seated-press', 'seated-row', 'seated-crunch']);
+const FIG3D_IDS = new Set(['seated-press','seated-row','seated-crunch','seated-fly','straight-pulldown','shoulder-press','lateral-raise','external-rotation','seated-curl','seated-triceps','seated-antirotation','chest-opener']);
 function fig3dHTML(id, v) {
   if (!FIG3D_IDS.has(id)) return null;
   return `<img class="fig3d" src="/assets/fig3d/${id}-${v}.webp" alt="">`;
@@ -162,7 +163,7 @@ function viewSVGRaw(id, v) {
 }
 
 function viewSVG(id) {
-  const v = figView.get(id) || 'side';
+  const v = figView.get(id) || START_VIEW;
   return viewSVGRaw(id, v);
 }
 
@@ -217,7 +218,7 @@ function mountSvgs() {
     const id = el.dataset.svg;
     const svg = viewSVG(id);
     if (!svg) continue;
-    const v = figView.get(id) || 'side';
+    const v = figView.get(id) || START_VIEW;
     el.innerHTML = svg + `<span class="view-tag">${VIEW_LABEL[v]}</span>`;
   }
 }
@@ -231,7 +232,7 @@ function startViewTicker() {
       const id = el.dataset.svg;
       if (!viewAuto.has(id)) viewAuto.set(id, now + VIEW_DWELL + Math.random() * 800);
       if (now < viewAuto.get(id)) continue;
-      const cur = figView.get(id) || 'side';
+      const cur = figView.get(id) || START_VIEW;
       figView.set(id, VIEW_ORDER[(VIEW_ORDER.indexOf(cur) + 1) % VIEW_ORDER.length]);
       viewAuto.set(id, now + VIEW_DWELL);
       changed = true;

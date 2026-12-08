@@ -40,6 +40,15 @@ def pack(ex_id, view):
     )
     cropped = [f.crop(box) for f in frames]
     w, h = cropped[0].size
+    # 补成正方形，保证不同动作（坐/站）在卡片里高度观感一致
+    side = max(w, h)
+    sq = []
+    for f in cropped:
+        c = Image.new('RGBA', (side, side), (0, 0, 0, 0))
+        c.paste(f, ((side - w) // 2, (side - h) // 2), f)
+        sq.append(c)
+    cropped = sq
+    w = h = side
     nh = round(h * WIDTH / w)
     small = [f.resize((WIDTH, nh), Image.LANCZOS) for f in cropped]
     out = os.path.join(DST, f'{ex_id}-{view}.webp')
@@ -49,9 +58,11 @@ def pack(ex_id, view):
 
 
 if __name__ == '__main__':
-    ids = sys.argv[1:] or ['seated-press', 'seated-row', 'seated-crunch']
+    ids = sys.argv[1:]
     views = ['front', 'quarter', 'side', 'back']
     for ex in ids:
         for v in views:
+            if not os.path.exists(f'{SRC}/{ex}-{v}-0.png'):
+                print('skip ' + ex + '-' + v); continue
             r = pack(ex, v)
             print(('ok  ' if r else 'miss') + f' {ex}-{v}' + (f' {r[2]}px {r[3] // 1024}KB' if r else ''))

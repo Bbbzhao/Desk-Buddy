@@ -5,3 +5,5 @@ tmp/
 node_modules/
 *.log
 models/
+.tmp-err-profile/
+.tmp-*/

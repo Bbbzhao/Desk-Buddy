@@ -350,6 +350,7 @@ function paintMuscles(name) {
 
 /* ---------------- 动作参数（世界方向，角色朝 +Z） ---------------- */
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
 const SEATED = {
   neck: [V(0, 1, 0.03), V(0, 1, 0.03)],
   spine: [V(0, 1, 0.05), V(0, 1, 0.05)],
@@ -359,6 +360,15 @@ const SEATED = {
   thighL: [V(0.06, -0.04, 1), V(0.06, -0.04, 1)],
   shinL: [V(0, -1, 0.02), V(0, -1, 0.02)],
   footL: [V(0, 0, 1), V(0, 0, 1)],
+};
+
+const STAND = {
+  ...SEATED,
+  spine: [V(0, 1, 0.02), V(0, 1, 0.02)],
+  chest: [V(0, 1, 0.01), V(0, 1, 0.01)],
+  thighL: [V(0.05, -0.99, 0.02), V(0.05, -0.99, 0.02)],
+  shinL: [V(0, -0.99, -0.02), V(0, -0.99, -0.02)],
+  footL: [V(0, -0.04, 1), V(0, -0.04, 1)],
 };
 
 const EX = {
@@ -405,6 +415,142 @@ const EX = {
       chest: [V(0, 0.9, 0.44), V(0, 0.9, 0.44)],
       upperL: [V(0.66, 0.1, 0.24), V(0.66, 0.1, 0.24)],
       foreL: [V(-0.5, 0.72, 0.02), V(-0.5, 0.72, 0.02)],
+    },
+  },
+
+  'seated-fly': {
+    name: '坐姿夹胸', meta: '胸大肌内侧 · 三角肌前束',
+    primary: ['chest'], secondary: ['front-delts'],
+    band: { type: 'back' },
+    from: {
+      ...SEATED,
+      upperL: [V(0.93, -0.12, -0.34), V(0.93, -0.12, -0.34)],
+      foreL: [V(0.62, 0.05, 0.78), V(0.62, 0.05, 0.78)],
+    },
+    to: {
+      ...SEATED,
+      upperL: [V(0.55, -0.12, 0.83), V(0.55, -0.12, 0.83)],
+      foreL: [V(-0.45, 0.02, 0.89), V(-0.45, 0.02, 0.89)],
+    },
+  },
+  'straight-pulldown': {
+    name: '直臂下压', meta: '背阔肌 · 大圆肌 · 肱三头长头',
+    primary: ['lats'], secondary: ['triceps'],
+    band: { type: 'feet' },
+    from: {
+      ...SEATED,
+      upperL: [V(0.35, 0.55, 0.76), V(0.35, 0.55, 0.76)],
+      foreL: [V(0.12, 0.75, 0.65), V(0.12, 0.75, 0.65)],
+    },
+    to: {
+      ...SEATED,
+      upperL: [V(0.30, -0.86, 0.42), V(0.30, -0.86, 0.42)],
+      foreL: [V(0.06, -0.95, 0.31), V(0.06, -0.95, 0.31)],
+    },
+  },
+  'shoulder-press': {
+    name: '站姿肩推', meta: '三角肌 · 肱三头肌',
+    primary: ['front-delts'], secondary: ['triceps', 'traps'],
+    band: { type: 'feet' },
+    from: {
+      ...STAND,
+      upperL: [V(0.55, -0.30, -0.10), V(0.55, -0.30, -0.10)],
+      foreL: [V(-0.20, 0.94, 0.12), V(-0.20, 0.94, 0.12)],
+    },
+    to: {
+      ...STAND,
+      upperL: [V(0.35, 0.90, 0.12), V(0.35, 0.90, 0.12)],
+      foreL: [V(0.10, 0.97, 0.05), V(0.10, 0.97, 0.05)],
+    },
+  },
+  'lateral-raise': {
+    name: '站姿侧平举', meta: '三角肌中束',
+    primary: ['front-delts'], secondary: ['traps'],
+    band: { type: 'feet' },
+    from: {
+      ...STAND,
+      upperL: [V(0.22, -0.95, 0.05), V(0.22, -0.95, 0.05)],
+      foreL: [V(0.12, -0.97, 0.10), V(0.12, -0.97, 0.10)],
+    },
+    to: {
+      ...STAND,
+      upperL: [V(0.95, 0.05, 0.02), V(0.95, 0.05, 0.02)],
+      foreL: [V(0.86, 0.30, 0.05), V(0.86, 0.30, 0.05)],
+    },
+  },
+  'external-rotation': {
+    name: '坐姿肩外旋', meta: '冈下肌 · 小圆肌',
+    primary: ['rear-delts'], secondary: ['traps'],
+    band: { type: 'feet' },
+    from: {
+      ...SEATED,
+      upperL: [V(0.35, -0.90, 0.10), V(0.35, -0.90, 0.10)],
+      foreL: [V(0.55, -0.10, 0.83), V(0.55, -0.10, 0.83)],
+    },
+    to: {
+      ...SEATED,
+      upperL: [V(0.35, -0.90, 0.10), V(0.35, -0.90, 0.10)],
+      foreL: [V(0.90, 0.05, -0.42), V(0.90, 0.05, -0.42)],
+    },
+  },
+  'seated-curl': {
+    name: '坐姿二头弯举', meta: '肱二头肌 · 肱肌',
+    primary: ['biceps'], secondary: ['forearms'],
+    band: { type: 'feet' },
+    from: {
+      ...SEATED,
+      upperL: [V(0.30, -0.93, 0.20), V(0.30, -0.93, 0.20)],
+      foreL: [V(0.10, -0.96, 0.25), V(0.10, -0.96, 0.25)],
+    },
+    to: {
+      ...SEATED,
+      upperL: [V(0.30, -0.93, 0.20), V(0.30, -0.93, 0.20)],
+      foreL: [V(-0.25, 0.80, 0.55), V(-0.25, 0.80, 0.55)],
+    },
+  },
+  'seated-triceps': {
+    name: '坐姿三头下压', meta: '肱三头肌',
+    primary: ['triceps'], secondary: ['forearms'],
+    band: { type: 'back' },
+    from: {
+      ...SEATED,
+      upperL: [V(0.35, -0.55, -0.76), V(0.35, -0.55, -0.76)],
+      foreL: [V(0.10, 0.72, -0.68), V(0.10, 0.72, -0.68)],
+    },
+    to: {
+      ...SEATED,
+      upperL: [V(0.35, -0.55, -0.76), V(0.35, -0.55, -0.76)],
+      foreL: [V(0.05, -0.88, -0.47), V(0.05, -0.88, -0.47)],
+    },
+  },
+  'seated-antirotation': {
+    name: '坐姿抗旋', meta: '腹斜肌 · 腹横肌',
+    primary: ['obliques'], secondary: ['abs'],
+    band: { type: 'anchor', at: [0.62, 0.92, 0.10] },
+    from: {
+      ...SEATED,
+      upperL: [V(0.30, -0.16, 0.94), V(0.30, -0.16, 0.94)],
+      foreL: [V(0.08, 0.02, 0.99), V(0.08, 0.02, 0.99)],
+    },
+    to: {
+      ...SEATED,
+      upperL: [V(0.42, -0.16, 0.89), V(0.42, -0.16, 0.89)],
+      foreL: [V(-0.20, 0.02, 0.98), V(-0.20, 0.02, 0.98)],
+    },
+  },
+  'chest-opener': {
+    name: '开肩伸展', meta: '胸大肌 · 胸小肌 · 三角肌前束',
+    primary: ['chest'], secondary: ['front-delts'],
+    band: { type: 'anchor', at: [0.0, 0.98, -0.34] },
+    from: {
+      ...SEATED,
+      upperL: [V(0.35, -0.85, -0.38), V(0.35, -0.85, -0.38)],
+      foreL: [V(0.25, -0.55, -0.80), V(0.25, -0.55, -0.80)],
+    },
+    to: {
+      ...SEATED,
+      upperL: [V(0.45, -0.35, -0.82), V(0.45, -0.35, -0.82)],
+      foreL: [V(0.15, 0.30, -0.94), V(0.15, 0.30, -0.94)],
     },
   },
 };
@@ -724,6 +870,7 @@ function applyExercise(id) {
   for (const m of rig.bodyMats) m.needsUpdate = true;
   updateBand(ex);
   for (const b of document.querySelectorAll('#bar button')) b.classList.toggle('on', b.dataset.ex === id);
+  fitCamera(); // 站姿比坐姿高，换动作后重新取景
   startTime = performance.now();
 }
 
@@ -797,7 +944,7 @@ function fitCamera() {
   const cy = (pb.minY + pb.maxY) / 2;
   const h = pb.maxY - pb.minY;
   const fov = (camera.fov * Math.PI) / 180;
-  camRadius = (h / (2 * Math.tan(fov / 2))) * 1.66;
+  camRadius = (h / (2 * Math.tan(fov / 2))) * 1.92;
   controls.target.set(0, cy - h * 0.04, 0);
   setView(currentView);
 }

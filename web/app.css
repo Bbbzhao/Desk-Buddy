@@ -442,7 +442,8 @@ body { display: flex; flex-direction: column; }
 .swaprow-meta{font-size:11.5px;color:#9A9A9A;white-space:nowrap}
 
 /* 三视图：点图切换 */
-.fig, .lib-fig { position: relative; cursor: pointer; }
+.fig, .lib-fig, .act-fig { position: relative; cursor: pointer; }
+.act-fig .view-tag { display: none; } /* 84px 的卡片里不要角标 */
 .view-tag {
   position: absolute; right: 5px; bottom: 3px;
   font-size: 9.5px; letter-spacing: .02em; color: #93A29A;

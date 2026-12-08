@@ -642,6 +642,28 @@ function loadModel(key) {
           };
           m.needsUpdate = true;
         }
+
+        // 外描边：背面壳沿法线外扩一圈，让白模在浅底上有轮廓
+        if (o.isSkinnedMesh && o.skeleton && o.geometry?.attributes?.normal) {
+          o.geometry.computeBoundingBox();
+          const _bb = o.geometry.boundingBox;
+          const _t = Math.max(1e-5, (_bb.max.y - _bb.min.y) * 0.007).toFixed(5);
+          const om = new THREE.MeshBasicMaterial({ color: '#3F4A41', side: THREE.BackSide });
+          om.onBeforeCompile = (sh) => {
+            sh.vertexShader = sh.vertexShader.replace(
+              '#include <begin_vertex>',
+              '#include <begin_vertex>\n  transformed += normalize(normal) * ' + _t + ';',
+            );
+          };
+          const ol = new THREE.SkinnedMesh(o.geometry, om);
+          ol.bind(o.skeleton, o.bindMatrix);
+          ol.position.copy(o.position);
+          ol.quaternion.copy(o.quaternion);
+          ol.scale.copy(o.scale);
+          ol.frustumCulled = false;
+          ol.renderOrder = -1;
+          o.parent.add(ol);
+        }
       }
     });
 

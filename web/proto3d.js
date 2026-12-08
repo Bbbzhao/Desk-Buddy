@@ -366,11 +366,15 @@ const EX = {
     name: '坐姿推胸', meta: '胸大肌 · 三角肌前束 · 肱三头肌',
     primary: ['chest'], secondary: ['front-delts', 'triceps'],
     band: { type: 'back', y: 0.62 },
-    from: { ...SEATED },
+    from: {
+      ...SEATED,
+      upperL: [V(0.34, -0.86, -0.38), V(0.34, -0.86, -0.38)],
+      foreL: [V(-0.18, 0.42, 0.89), V(-0.18, 0.42, 0.89)],
+    },
     to: {
       ...SEATED,
-      upperL: [V(0.16, -0.05, 0.99), V(0.10, -0.02, 0.99)],
-      foreL: [V(0.05, 0.04, 1), V(0.02, 0.05, 1)],
+      upperL: [V(0.62, -0.30, 0.72), V(0.42, -0.20, 0.88)],
+      foreL: [V(-0.30, 0.10, 0.95), V(-0.16, 0.08, 0.98)],
     },
   },
   'seated-row': {
@@ -381,8 +385,8 @@ const EX = {
     to: {
       ...SEATED,
       spine: [V(0, 1, -0.03), V(0, 1, -0.03)],
-      upperL: [V(0.18, -0.5, -0.4), V(0.18, -0.5, -0.4)],
-      foreL: [V(0.08, -0.06, -0.95), V(0.08, -0.06, -0.95)],
+      upperL: [V(0.34, -0.62, -0.70), V(0.34, -0.62, -0.70)],
+      foreL: [V(0.02, 0.30, -0.95), V(0.02, 0.30, -0.95)],
     },
   },
   'seated-crunch': {
@@ -546,33 +550,34 @@ function updateBand(ex) {
     const fR = B.footR.getWorldPosition(new THREE.Vector3());
     const mid = fL.clone().lerp(fR, 0.5).add(new THREE.Vector3(0, 0.03, 0.13));
     ribbon([fL.clone().add(new THREE.Vector3(0, 0.03, 0.09)), mid, fR.clone().add(new THREE.Vector3(0, 0.03, 0.09))]);
-    ribbon([l, sag(l, mid, 0.03), mid]);
-    ribbon([r, sag(r, mid, 0.03), mid]);
+    ribbon([l, sag(l, mid, 0.018), mid]);
+    ribbon([r, sag(r, mid, 0.018), mid]);
   } else if (cfg.type === 'anchor') {
     const a = new THREE.Vector3(...cfg.at);
     ribbon([l, sag(l, a, 0.02), a]);
     ribbon([r, sag(r, a, 0.02), a]);
   } else {
-    // 一条带子从左手绕到背后再到右手（贴胸高度、贴住躯干）
+    // 一条带子从左手绕到背后再到右手（贴着躯干，别戳出去）
     const chest = B.chest.getWorldPosition(new THREE.Vector3());
     const shL = B.shoulderL.getWorldPosition(new THREE.Vector3());
     const shR = B.shoulderR.getWorldPosition(new THREE.Vector3());
-    const halfW = Math.max(Math.abs(shL.x), Math.abs(shR.x)) + 0.105;
-    const y = (l.y + r.y) * 0.5;
-    const zBack = chest.z - (cfg.depth ?? 0.26);
+    const halfW = Math.max(Math.abs(shL.x), Math.abs(shR.x)) + 0.028;
+    const y = chest.y - 0.045;
+    const zBack = chest.z - (cfg.depth ?? 0.128);
     const sL = Math.sign(l.x) || 1;
     const sR = Math.sign(r.x) || -1;
+    const bow = (sgn, w, dy, z) => new THREE.Vector3(sgn * w, y + dy, z);
     ribbon([
       l,
-      new THREE.Vector3(sL * (halfW + 0.015), y - 0.005, chest.z - 0.02),
-      new THREE.Vector3(sL * (halfW - 0.01), y - 0.02, chest.z - 0.07),
-      new THREE.Vector3(sL * halfW * 0.55, y - 0.085, zBack),
-      new THREE.Vector3(0, y - 0.09, zBack - 0.012),
-      new THREE.Vector3(sR * halfW * 0.55, y - 0.085, zBack),
-      new THREE.Vector3(sR * (halfW - 0.01), y - 0.02, chest.z - 0.07),
-      new THREE.Vector3(sR * (halfW + 0.015), y - 0.005, chest.z - 0.02),
+      bow(sL, halfW + 0.085, -0.045, chest.z + (l.z - chest.z) * 0.42),
+      bow(sL, halfW + 0.022, -0.028, chest.z - 0.035),
+      bow(sL, halfW * 0.60, -0.022, zBack),
+      new THREE.Vector3(0, y - 0.026, zBack - 0.006),
+      bow(sR, halfW * 0.60, -0.022, zBack),
+      bow(sR, halfW + 0.022, -0.028, chest.z - 0.035),
+      bow(sR, halfW + 0.085, -0.045, chest.z + (r.z - chest.z) * 0.42),
       r,
-    ], { width: cfg.width ?? 0.072 });
+], { width: cfg.width ?? 0.058 });
     // 手上那一小圈（抓住带子）
     for (const h of [l, r]) {
       const ring = new THREE.Mesh(new THREE.TorusGeometry(0.028, 0.011, 8, 18), bandMat);

@@ -634,7 +634,7 @@ function loadModel(key) {
             );
             shader.fragmentShader = MUSCLE_FRAG + shader.fragmentShader.replace(
               '#include <color_fragment>',
-              '#include <color_fragment>\n  vec3 bodyBase = vReg < 0.5 ? vec3(1.0) : (vReg < 1.5 ? uShirt : (vReg < 2.5 ? uShorts : (vReg < 3.5 ? uHair : vec3(1.0))));\n  diffuseColor.rgb = bodyBase;\n  diffuseColor.rgb = mix(diffuseColor.rgb, uSecColor, clamp(vSec * uSecAmt * 0.85, 0.0, 1.0));\n  diffuseColor.rgb = mix(diffuseColor.rgb, uPriColor, clamp(vPri * uPriAmt * 0.85, 0.0, 1.0));',
+              '#include <color_fragment>\n  diffuseColor.rgb = mix(diffuseColor.rgb, uSecColor, clamp(vSec * uSecAmt * 0.85, 0.0, 1.0));\n  diffuseColor.rgb = mix(diffuseColor.rgb, uPriColor, clamp(vPri * uPriAmt * 0.85, 0.0, 1.0));',
             ).replace(
               '#include <emissivemap_fragment>',
               '#include <emissivemap_fragment>\n  totalEmissiveRadiance += (uPriColor * vPri * uPriAmt + uSecColor * vSec * uSecAmt) * 0.3;',
@@ -658,8 +658,7 @@ function loadModel(key) {
 
     scene.add(model);
     model.updateMatrixWorld(true);
-    classifyMuscles();
-    paintBody();
+    classifyMuscles();  // 只保留肌群高亮，不给素模上色
 
     // 量一下骨骼长度，用来摆椅子和姿势
     const P = (b) => b.getWorldPosition(new THREE.Vector3());

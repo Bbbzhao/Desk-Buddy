@@ -12,7 +12,7 @@ $s = $ws.CreateShortcut($lnk)
 $s.TargetPath = "$env:WINDIR\System32\wscript.exe"
 $s.Arguments = '"' + $vbs.FullName + '"'
 $s.WorkingDirectory = $root
-$s.IconLocation = (Join-Path $root 'assets\icon.ico') + ',0'
+$s.IconLocation = (Join-Path $root 'assets\icon-app.ico') + ',0'
 $s.WindowStyle = 1
 $s.Save()
 

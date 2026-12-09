@@ -175,8 +175,11 @@ async function refresh() {
     calCache.clear();
     await loadSvgs();
     if (S) render();
-  } catch {
-    app.innerHTML = '<div class="empty">连不上本机服务。<br>关掉窗口不代表退出，服务应该还在跑。</div>';
+  } catch (e) {
+    console.error('[desk-buddy] refresh failed', e);
+    app.innerHTML = S
+      ? `<div class="empty">这一页没渲染出来：${esc(String(e && e.message ? e.message : e))}<br>切到别的页签再回来试试。</div>`
+      : '<div class="empty">连不上本机服务。<br>关掉窗口不代表退出，服务应该还在跑。</div>';
   }
 }
 
@@ -215,10 +218,11 @@ function render() {
 function mountSvgs() {
   for (const el of app.querySelectorAll('[data-svg]')) {
     const id = el.dataset.svg;
-    const svg = viewSVG(id);
+    const fixed = el.dataset.fix; // 今日页固定用侧面，不跟着轮播
+    const svg = fixed ? viewSVGRaw(id, fixed) : viewSVG(id);
     if (!svg) continue;
-    const v = figView.get(id) || START_VIEW;
-    el.innerHTML = svg + `<span class="view-tag">${VIEW_LABEL[v]}</span>`;
+    const v = fixed || figView.get(id) || START_VIEW;
+    el.innerHTML = svg + (fixed ? '' : `<span class="view-tag">${VIEW_LABEL[v]}</span>`);
   }
 }
 
@@ -228,6 +232,7 @@ function startViewTicker() {
     const now = performance.now();
     let changed = false;
     for (const el of app.querySelectorAll('[data-svg]')) {
+      if (el.dataset.fix) continue; // 固定视角的图不参与轮播
       const id = el.dataset.svg;
       if (!viewAuto.has(id)) viewAuto.set(id, now + VIEW_DWELL + Math.random() * 800);
       if (now < viewAuto.get(id)) continue;
@@ -370,7 +375,7 @@ function pageToday() {
     const dots = Array.from({ length: a.sets }, (_, i) => `<i class="dot ${i < a.setsDone ? 'on' : ''}"></i>`).join('');
     const full = a.setsDone >= a.sets;
     return `<div class="act" data-detail-open="${a.id}">
-      <div class="act-fig" data-svg="${a.id}"></div>
+      <div class="act-fig" data-svg="${a.id}" data-fix="side"></div>
       <div class="act-main">
         <div class="act-name">${esc(a.name)} <span class="tag p">${esc(a.groupLabel)}</span>${a.setsDone === 0 ? `<button class="swapbtn" data-act="swap" data-slot="${idx}">换</button>` : ''}</div>
         <div class="act-muscle">${esc(a.primary.join('、'))} · 每组 ${a.reps} 个 × ${a.sets} 组</div>
@@ -471,6 +476,67 @@ function pageLibrary() {
   `).join('')}
   <div class="hint">点任意一个动作，看四个视角和发力要点</div>`;
 }
+function calTitle() {
+  const ym = calYm || (S?.today || '').slice(0, 7);
+  const [y, m] = ym.split('-');
+  return `${y} 年 ${Number(m)} 月`;
+}
+
+async function fillCalendar() {
+  if (!calYm) calYm = (S?.today || '').slice(0, 7);
+  const month = calYm;
+  let data = calCache.get(month);
+  if (!data) {
+    data = await api(`/api/calendar?month=${month}`);
+    calCache.set(month, data);
+  }
+  const box = document.getElementById('cal');
+  if (!box || !data || !data.days) return;
+  box.innerHTML = calInner(data);
+}
+
+const CAL_LEGEND = [
+  ['full', '三波做完'],
+  ['qualified', '差一波'],
+  ['half', '做了一波'],
+  ['miss', '没做'],
+  ['rest', '休息'],
+];
+
+function calInner(data) {
+  const cells = data.days.map((d) => {
+    const cls = d.status === 'today' ? 'today' : d.status;
+    const tip = d.status === 'future' || d.status === 'before'
+      ? `${d.date}`
+      : `${d.date} · ${d.wavesDone}/${d.wavesTotal} 波 · ${d.reps} 次`;
+    return `<button class="cal-d ${cls} ${calFocus === d.date ? 'focus' : ''}" data-act="cal-day"
+      data-date="${d.date}" title="${tip}">${d.day}</button>`;
+  }).join('');
+
+  // 每月 1 号前面补空格，让周一对齐
+  const lead = data.days.length ? data.days[0].wk : 0;
+  const blanks = Array.from({ length: lead }, () => '<span class="cal-d blank"></span>').join('');
+
+  const focus = calFocus
+    ? (() => {
+        const d = data.days.find((x) => x.date === calFocus);
+        if (!d) return '';
+        const [y, m, dd] = d.date.split('-');
+        const words = { full: '三波都做完了', qualified: '差一波，算达标', half: '做了一波', miss: '这天没动', rest: '休息日', before: '更早的记录没有', future: '还没到', today: '今天' };
+        return `<div class="cal-focus">${Number(m)} 月 ${Number(dd)} 日 · ${words[d.status] || ''}${
+          d.reps ? ` · ${d.reps} 次` : ''}</div>`;
+      })()
+    : '<div class="cal-focus dim">点一天能看到当天的完成情况</div>';
+
+  const s = data.summary || {};
+  return `
+    <div class="cal-wk">${['一', '二', '三', '四', '五', '六', '日'].map((w) => `<span>${w}</span>`).join('')}</div>
+    <div class="cal-grid">${blanks}${cells}</div>
+    ${focus}
+    <div class="cal-sum">这个月练了 <b>${s.trained || 0}</b> 天 · <b>${s.reps || 0}</b> 次${s.full ? ` · 满勤 ${s.full} 天` : ''}</div>
+    <div class="cal-legend">${CAL_LEGEND.map(([k, t]) => `<i class="lg ${k}"></i>${t}`).join('')}</div>`;
+}
+
 function pageBoard() {
   const t = S.totals;
   const maxReps = Math.max(1, ...S.week.map((w) => w.target || 0));

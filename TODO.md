@@ -36,3 +36,7 @@
       只是卡片提醒只在电脑上弹。
 - [ ] 多用户。现在 `data/state.json` 是单人份，真要多人的话得按人拆文件（openGym 就是这么做的）。
 - [ ] 手表 / 快捷指令打卡。iOS 快捷指令调 `http://电脑IP:4123/api/wave/done?wave=1` 就能打卡。
+
+> 这台机器上 `git push` 走不通（gitHub.com 的 TLS 被重置，api.github.com 正常）。
+> 12/09 首次发布是用 REST API 逐 commit 重放的，内容与本地逐字节一致，但 commit sha 不同（GitHub 会规范化提交时间）。
+> origin 已配成强制引用：等有正常网络时直接 `git push` 即可覆盖成同内容的新 sha。

@@ -3,6 +3,11 @@
 记着要做、但还没做的事。做完一条就挪到上面的「已做」里，别让它在这儿长青苔。
 
 ## 已做
+- [x] **桌面图标空白**（12/09 解决）：这台机器上 Explorer 忽略快捷方式的 IconLocation，
+      只画目标自己的图标。改成 `DeskBuddy.exe`——用系统自带 csc `/win32icon` 把 ico 打进 exe 资源，
+      快捷方式指向它、不带 IconLocation。`npm run launcher` 重建 exe，`npm run shortcut` 重建图标。
+- [x] **应用窗口图标**：`web/index.html` 加了 ico + 64/180 png 三个 favicon（Edge 应用窗口不认 svg）。
+
 - [x] **12 个动作全部 3D 化**（12/08 完成：three.js + Mixamo Xbot，姿势引擎、肌群发光、弹力带、四视角、外描边；
       烘焙成 48 张 webp 放 assets/fig3d/，卡片默认斜角起播）
 

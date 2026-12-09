@@ -3,6 +3,14 @@
 记着要做、但还没做的事。做完一条就挪到上面的「已做」里，别让它在这儿长青苔。
 
 ## 已做
+- [x] **「双击起不来了」**（12/09 解决）：三个真凶都在 VBScript 里。
+      ① `data\edge-profile.txt` 用 `WriteLine` 写、读回来 `Trim` 不去 CR/LF，路径尾上多了 `\r\n`，
+      第一次启动成功后**每次**都打不开窗口（用户遇到的就是这个）；
+      ② `WScript.Shell.Run` 对长命令行会静默不启动（返回成功、一个进程都没有）；
+      ③ 隐藏窗口调起的 wscript 弹出看不见的运行时错误框，进程永久卡住，连日志都写不进去（文件被独占）。
+      改法：启动逻辑整体搬进 `tools/DeskBuddyLauncher.cs`（C#，编译成 `DeskBuddy.exe`）——
+      全程写 `data\launcher.log`；用 `EnumWindows` 判「窗口真的出来了」而不是「进程存在」；
+      profile 记不住/开不出窗口就换一个干净的再试，三次不行才退回默认浏览器。
 - [x] **桌面图标空白**（12/09 解决）：这台机器上 Explorer 忽略快捷方式的 IconLocation，
       只画目标自己的图标。改成 `DeskBuddy.exe`——用系统自带 csc `/win32icon` 把 ico 打进 exe 资源，
       快捷方式指向它、不带 IconLocation。`npm run launcher` 重建 exe，`npm run shortcut` 重建图标。

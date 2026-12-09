@@ -9,18 +9,18 @@
 
 ## 怎么开
 
-**双击桌面上的「久坐搭子」图标**（或者 `启动.vbs`）。它会：
+**双击桌面上的「久坐搭子」图标**（或者 `启动.vbs`，它只是转手给 `DeskBuddy.exe`）。桌面图标指向 `DeskBuddy.exe`——一个 130 KB 的小启动器，它负责：
 
-1. 在 127.0.0.1:4123 起一个小服务（node）
+1. 在 127.0.0.1:4123 起一个小服务（node，没有黑窗口）
 2. 用 Edge 的应用窗口打开界面（580×900，屏幕左上）
 3. 之后每 20 秒自己看一眼：到点没、该不该弹卡片
 
+它把每一步都写进 `data\launcher.log`，所以「双击没反应」时有据可查，不用猜。
 端口已被占用时，新起的 node 会自己退出——重复双击不会开出第二个。
 
-> 桌面图标走的是 `DeskBuddy.exe`：一个 122 KB 的小启动器，图标由 `csc /win32icon` 打进 exe 的资源里。
-> 为什么不用快捷方式的「更改图标」？这台机器上 Explorer 会忽略快捷方式的 IconLocation，
-> 只画目标自己的图标（试过清缓存、重建 lnk、换路径都不行），所以只能把图标塞进目标。
-> 改了 `assets/icon-app.ico` 之后跑 `npm run launcher` 重新生成 exe，再跑 `npm run shortcut` 重建桌面图标。
+> 启动器的源码是 `tools/DeskBuddyLauncher.cs`，编译成 exe 用 `npm run launcher`（`csc /win32icon` 顺带把图标打进资源里）。
+> 为什么图标要在 exe 里？这台机器上 Explorer 会忽略快捷方式的「更改图标」（IconLocation），只画目标自己的图标——清缓存、重建 lnk、换路径都试过了，所以只能把图标塞进目标。
+> 旧版本把启动逻辑写在 VBScript 里，踩了三个坑，都记在 `TODO.md` 里：`WScript.Shell.Run` 有时静默不启动、隐藏的运行时错误框会把进程永久卡住（连日志都写不进去）、`Trim` 不去 CR/LF 会把 profile 路径写坏。现在这些逻辑都在 C# 里，失败会留日志。
 
 **开机自启**：设置页最下面那个开关，勾上会在启动文件夹里放一个快捷方式。
 **退出**：设置页最下面的「退出搭子」。只是关掉那个小窗口不算退出，提醒还会继续弹。
@@ -117,6 +117,8 @@ npm run views                   # 正面 / 背面 / 斜角，重生成 assets/sv
 
 | 现象 | 原因 / 怎么办 |
 | --- | --- |
+| 双击没反应，也没窗口 | 先看 `data\launcher.log`（里面有时间线：服务起没起、浏览器开了几次、有没有窗口）。窗口没出来时它会自己换一个干净的浏览器配置再试，三次都不行就退回默认浏览器打开界面 |
+| 双击后只有浏览器标签页，没有小窗口 | 那个浏览器配置坏了。删掉 `%LOCALAPPDATA%\DeskBuddy\edge` 和 `edge-b` 再双击，启动器会重建 |
 | 双击没反应，也没窗口 | 看 `data/server.log`。多半是 4123 被别的程序占了：`netstat -ano \| findstr 4123` |
 | 窗口开了但白屏 | 服务没起来。先看日志，再确认 `node -v` 能跑 |
 | 到点不弹卡片 | 设置里「提醒」开着吗？今天是工作日吗？在午休吗？看 `%TEMP%\deskbuddy-card.log` |
@@ -129,15 +131,16 @@ npm run views                   # 正面 / 背面 / 斜角，重生成 assets/sv
 ## 目录
 
 ```
-启动.vbs            双击这个（脚本本体）
-DeskBuddy.exe       桌面图标指向它，图标在里面
+DeskBuddy.exe       双击桌面图标时跑的就是它（服务 + 应用窗口 + 日志）
+启动.vbs            老入口，只剩一句「把活交给 DeskBuddy.exe」
+tools/DeskBuddyLauncher.cs   启动器源码（npm run launcher 编译成 exe）
 server.mjs          本地服务：状态、打卡、提醒调度、SSE
 lib/                动作数据、排课、连续天数、文案、存储、节假日、卡片通知
 scripts/            notify-card.ps1（右下角卡片）、shot.mjs（截图工具）
 web/                界面（原生 HTML/CSS/JS，无构建）
 assets/svg/         自动生成的动图
 assets/bodymap.js   自绘的肌群人体图（正/背）
-data/               你的数据（git 忽略）
+data/               你的数据（git 忽略）；launcher.log、server.log 也在这里
 ```
 
 ---

@@ -34,8 +34,10 @@ def main():
         os.remove(EXE)
     cmd = [
         CSC, "/nologo", "/target:winexe", "/platform:anycpu", "/optimize+",
+        "/codepage:65001",
         "/win32icon:" + ICO,
         "/out:" + EXE,
+        "/r:System.Management.dll",
         SRC,
     ]
     proc = subprocess.run(cmd, capture_output=True, text=True)

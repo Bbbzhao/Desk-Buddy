@@ -547,11 +547,13 @@ const server = http.createServer(async (req, res) => {
       const lnk = join(process.env.APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup', 'Desk Buddy.lnk');
       try {
         if (on) {
+          const exe = join(ROOT, 'DeskBuddy.exe');
+          const useExe = existsSync(exe);
           const ps = [
             "$ws = New-Object -ComObject WScript.Shell",
             `$l = $ws.CreateShortcut('${lnk.replace(/'/g, "''")}')`,
-            "$l.TargetPath = 'wscript.exe'",
-            `$l.Arguments = '"${join(ROOT, '启动.vbs').replace(/'/g, "''")}"'`,
+            `$l.TargetPath = '${(useExe ? exe : 'wscript.exe').replace(/'/g, "''")}'`,
+            useExe ? "$l.Arguments = ''" : `$l.Arguments = '"${join(ROOT, '启动.vbs').replace(/'/g, "''")}"'`,
             `$l.WorkingDirectory = '${ROOT.replace(/'/g, "''")}'`,
             "$l.WindowStyle = 7",
             '$l.Description = "久坐搭子"',

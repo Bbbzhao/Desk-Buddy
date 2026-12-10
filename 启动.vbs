@@ -1,20 +1,23 @@
-' Desk Buddy - thin wrapper kept for people who double click this file.
-' The real launcher is DeskBuddy.exe (tools\DeskBuddyLauncher.cs): it starts the
-' local service and opens the app window in Edge app mode, and it logs what it
-' does to data\launcher.log.
+' Desk Buddy: start the service and open the app window.
+' Kept for old shortcuts and for typing it by hand; the desktop shortcut runs
+' scripts\launch.ps1 through powershell.exe instead (see README).
 '
-' This file only exists so the ".vbs" entry point from older notes still works.
+' ASCII only: PowerShell and WScript both mis-read BOM-less UTF-8 here.
+
 Option Explicit
 
-Dim fso, sh, here, exe
+Dim fso, sh, here, ps1, cmd
+
 Set fso = CreateObject("Scripting.FileSystemObject")
-Set sh = CreateObject("WScript.Shell")
-
 here = fso.GetParentFolderName(WScript.ScriptFullName)
-exe = here & "\DeskBuddy.exe"
+ps1 = here & "\scripts\launch.ps1"
 
-If fso.FileExists(exe) Then
-  sh.Run """" & exe & """", 1, False
-Else
-  MsgBox "DeskBuddy.exe is missing next to this file.", 48, "Desk Buddy"
+If Not fso.FileExists(ps1) Then
+  MsgBox "Missing: " & ps1, 16, "Desk Buddy"
+  WScript.Quit 1
 End If
+
+cmd = "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File """ & ps1 & """"
+
+Set sh = CreateObject("WScript.Shell")
+sh.Run cmd, 0, False

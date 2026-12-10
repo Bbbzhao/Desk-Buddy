@@ -1,29 +1,41 @@
+# Creates the desktop shortcut for Desk Buddy.
+#
+# Why powershell.exe and not our own DeskBuddy.exe: Windows SmartScreen blocks
+# unsigned executables that nobody has downloaded before ("Windows 已保护你的电脑"),
+# and a desktop icon that shows a security warning is not an icon, it is a trap.
+# powershell.exe is a signed Windows component, so nothing gets blocked, and the
+# shortcut's own IconLocation supplies our icon.
+#
+# Keep this file ASCII only: PowerShell 5.1 reads BOM-less scripts in the console
+# codepage and Chinese characters would break parsing.
+
 $ErrorActionPreference = 'Stop'
-# ASCII only: PowerShell 5.1 decodes a BOM-less .ps1 as GBK, so any CJK literal
-# here would come out as mojibake.  The Chinese file name is applied afterwards
-# by node (see tools/finish-shortcut.mjs).
-$root = 'D:\code\Desk-Buddy'
+$root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $desktop = [Environment]::GetFolderPath('Desktop')
-$lnk = Join-Path $desktop 'DeskBuddy.lnk'
+$ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+$icon = Join-Path $root 'assets\icon-app.ico'
+$launch = Join-Path $root 'scripts\launch.ps1'
 
-$exe = Join-Path $root 'DeskBuddy.exe'
-$vbs = Get-ChildItem -LiteralPath $root -Filter '*.vbs' | Select-Object -First 1
-if (-not (Test-Path -LiteralPath $exe) -and -not $vbs) { Write-Output 'NO_TARGET'; exit 1 }
+if (-not (Test-Path $ps)) { throw "powershell.exe not found at $ps" }
+if (-not (Test-Path $icon)) { throw "icon not found at $icon" }
+if (-not (Test-Path $launch)) { throw "launcher not found at $launch" }
 
-$ws = New-Object -ComObject WScript.Shell
-$s = $ws.CreateShortcut($lnk)
-if (Test-Path -LiteralPath $exe) {
-  # the exe carries the icon in its own resources, so no IconLocation is needed
-  $s.TargetPath = $exe
-  $s.Arguments = ''
-} else {
-  $s.TargetPath = "$env:WINDIR\System32\wscript.exe"
-  $s.Arguments = '"' + $vbs.FullName + '"'
-}
-$s.WorkingDirectory = $root
-$s.WindowStyle = 1
-$s.Description = 'Desk Buddy'
-$s.Save()
+# The .lnk gets an ASCII name first and is renamed by node afterwards, because
+# WScript.Shell writes the file in the console codepage, not in UTF-8.
+$tmpLnk = Join-Path $desktop 'DeskBuddy.lnk'
+if (Test-Path $tmpLnk) { Remove-Item $tmpLnk -Force }
 
-Write-Output ("LNK=" + $lnk)
-Write-Output ("TARGET=" + $s.TargetPath)
+$sh = New-Object -ComObject WScript.Shell
+$lnk = $sh.CreateShortcut($tmpLnk)
+$lnk.TargetPath = $ps
+$lnk.Arguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $launch + '"'
+$lnk.WorkingDirectory = $root
+$lnk.IconLocation = $icon + ',0'
+$lnk.WindowStyle = 7          # 7 = minimized: the console never flashes
+$lnk.Description = 'Desk Buddy - stretch band breaks at your desk'
+$lnk.Save()
+
+"created $tmpLnk"
+"  target $ps"
+"  args   $($lnk.Arguments)"
+"  icon   $($lnk.IconLocation)"

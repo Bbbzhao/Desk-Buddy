@@ -9,18 +9,18 @@
 
 ## 怎么开
 
-**双击桌面上的「久坐搭子」图标**（或者 `启动.vbs`，它只是转手给 `DeskBuddy.exe`）。桌面图标指向 `DeskBuddy.exe`——一个 130 KB 的小启动器，它负责：
+**双击桌面上的「久坐搭子」图标**（或者 `启动.vbs`，两者跑的是同一段脚本）。快捷方式指向系统的 `powershell.exe`，再由它执行 `scripts\launch.ps1`：
 
 1. 在 127.0.0.1:4123 起一个小服务（node，没有黑窗口）
-2. 用 Edge 的应用窗口打开界面（580×900，屏幕左上）
+2. 用 Edge 的应用窗口打开界面（580×900，屏幕左上），窗口没出来就换个干净的浏览器配置再试
 3. 之后每 20 秒自己看一眼：到点没、该不该弹卡片
 
-它把每一步都写进 `data\launcher.log`，所以「双击没反应」时有据可查，不用猜。
-端口已被占用时，新起的 node 会自己退出——重复双击不会开出第二个。
+每一步都写进 `data\launcher.log`，所以「双击没反应」时有据可查，不用猜。
+端口已被占用时，新起的 node 会自己退出——重复双击不会开出第二个（脚本里还有一个互斥锁）。
 
-> 启动器的源码是 `tools/DeskBuddyLauncher.cs`，编译成 exe 用 `npm run launcher`（`csc /win32icon` 顺带把图标打进资源里）。
-> 为什么图标要在 exe 里？这台机器上 Explorer 会忽略快捷方式的「更改图标」（IconLocation），只画目标自己的图标——清缓存、重建 lnk、换路径都试过了，所以只能把图标塞进目标。
-> 旧版本把启动逻辑写在 VBScript 里，踩了三个坑，都记在 `TODO.md` 里：`WScript.Shell.Run` 有时静默不启动、隐藏的运行时错误框会把进程永久卡住（连日志都写不进去）、`Trim` 不去 CR/LF 会把 profile 路径写坏。现在这些逻辑都在 C# 里，失败会留日志。
+> 为什么不用自己的 exe：Windows 的 SmartScreen 会拦住「没有下载量、没有签名」的新 exe（「Windows 已保护你的电脑」），而 `powershell.exe` 是系统签名的组件，不会被拦。
+> 快捷方式的图标是 `assets\icon-app.ico`（在「属性 → 更改图标」里设置）；万一显示成 PowerShell 的图标，右键 → 属性 → 更改图标，选这个 ico 即可。
+> 开机自启用的是同一个入口，所以也不会弹任何安全提示。
 
 **开机自启**：设置页最下面那个开关，勾上会在启动文件夹里放一个快捷方式。
 **退出**：设置页最下面的「退出搭子」。只是关掉那个小窗口不算退出，提醒还会继续弹。
@@ -71,7 +71,7 @@
 
 `state.json` 写坏了也不怕：下次启动会从 `data/backup/` 里最新的一份恢复。
 
-**换电脑**：把整个文件夹拷过去，双击 `启动.vbs`。node 和 Edge 都是系统自带的。
+**换电脑**：把整个文件夹拷过去，双击 `启动.vbs`（首次会在桌面生成快捷方式之外什么都不用装；node 和 Edge 都是系统自带的）。
 
 ---
 
@@ -117,23 +117,27 @@ npm run views                   # 正面 / 背面 / 斜角，重生成 assets/sv
 
 | 现象 | 原因 / 怎么办 |
 | --- | --- |
-| 双击没反应，也没窗口 | 先看 `data\launcher.log`（里面有时间线：服务起没起、浏览器开了几次、有没有窗口）。窗口没出来时它会自己换一个干净的浏览器配置再试，三次都不行就退回默认浏览器打开界面 |
+| 双击没反应，也没窗口 | 先看 `data\launcher.log`（时间线：服务起没起、浏览器开了几次、有没有窗口）。窗口没出来时它会换一个干净的浏览器配置再试，三次都不行就退回默认浏览器 |
+| 弹「Windows 已保护你的电脑」 | 不该出现了：快捷方式指向 `powershell.exe`，不是自建 exe。若还弹，说明你双击的是旧的 `DeskBuddy.exe`（已删除）或旧快捷方式 |
+| 弹「现有实例正在以提升的权限运行」 | 有一个管理员权限的 Edge 还开着。任务管理器结束所有 `msedge.exe`，再双击；启动器平时也会先清掉自己 profile 的残留进程 |
 | 双击后只有浏览器标签页，没有小窗口 | 那个浏览器配置坏了。删掉 `%LOCALAPPDATA%\DeskBuddy\edge` 和 `edge-b` 再双击，启动器会重建 |
-| 双击没反应，也没窗口 | 看 `data/server.log`。多半是 4123 被别的程序占了：`netstat -ano \| findstr 4123` |
+| 有窗口但一直转圈 | 看 `data/server.log`。多半是 4123 被别的程序占了：`netstat -ano \| findstr 4123` |
 | 窗口开了但白屏 | 服务没起来。先看日志，再确认 `node -v` 能跑 |
 | 到点不弹卡片 | 设置里「提醒」开着吗？今天是工作日吗？在午休吗？看 `%TEMP%\deskbuddy-card.log` |
 | 卡片弹了但没声音 | 这块没做音效（办公室不适合）。 |
 | 换了屏幕/缩放，卡片位置怪 | 卡片按主屏右下角算的，缩放 100%–200% 都测过 |
 | 页面数字不动了 | 关了窗口重开 `启动.vbs`；数据在 `data/` 里，不会丢 |
+| 桌面图标还是空白/通用图标 | 图标缓存。运行 `powershell -File tools\refresh-shell.ps1`，或右键 → 属性 → 更改图标 → 选 `assets\icon-app.ico` |
 
 ---
 
 ## 目录
 
 ```
-DeskBuddy.exe       双击桌面图标时跑的就是它（服务 + 应用窗口 + 日志）
-启动.vbs            老入口，只剩一句「把活交给 DeskBuddy.exe」
-tools/DeskBuddyLauncher.cs   启动器源码（npm run launcher 编译成 exe）
+scripts/launch.ps1  启动器：起服务 → 开应用窗口 → 写 data/launcher.log
+启动.vbs            同一件事的手动入口（转手给 launch.ps1）
+tools/make-shortcut.ps1      生成桌面快捷方式（npm run shortcut）
+assets/icon-app.ico  桌面图标 + 窗口图标
 server.mjs          本地服务：状态、打卡、提醒调度、SSE
 lib/                动作数据、排课、连续天数、文案、存储、节假日、卡片通知
 scripts/            notify-card.ps1（右下角卡片）、shot.mjs（截图工具）

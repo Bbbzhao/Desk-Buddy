@@ -547,14 +547,18 @@ const server = http.createServer(async (req, res) => {
       const lnk = join(process.env.APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup', 'Desk Buddy.lnk');
       try {
         if (on) {
-          const exe = join(ROOT, 'DeskBuddy.exe');
-          const useExe = existsSync(exe);
+          // Same entry point as the desktop shortcut: powershell.exe + launch.ps1.
+          // A signed host keeps SmartScreen out of the way (see README).
+          const psHost = join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+          const launch = join(ROOT, 'scripts', 'launch.ps1');
+          const q = (v) => String(v).replace(/'/g, "''");
           const ps = [
             "$ws = New-Object -ComObject WScript.Shell",
-            `$l = $ws.CreateShortcut('${lnk.replace(/'/g, "''")}')`,
-            `$l.TargetPath = '${(useExe ? exe : 'wscript.exe').replace(/'/g, "''")}'`,
-            useExe ? "$l.Arguments = ''" : `$l.Arguments = '"${join(ROOT, '启动.vbs').replace(/'/g, "''")}"'`,
-            `$l.WorkingDirectory = '${ROOT.replace(/'/g, "''")}'`,
+            `$l = $ws.CreateShortcut('${q(lnk)}')`,
+            `$l.TargetPath = '${q(psHost)}'`,
+            `$l.Arguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "${q(launch)}"'`,
+            `$l.WorkingDirectory = '${q(ROOT)}'`,
+            `$l.IconLocation = '${q(join(ROOT, 'assets', 'icon-app.ico'))},0'`,
             "$l.WindowStyle = 7",
             '$l.Description = "久坐搭子"',
             '$l.Save()',

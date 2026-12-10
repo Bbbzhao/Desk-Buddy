@@ -10,7 +10,6 @@
     "svg": "node tools/gen-svg.mjs",
     "views": "node tools/front-view.mjs && node tools/quarter-view.mjs",
     "models": "node tools/fetch-models.mjs",
-    "launcher": "python tools/make-launcher.py",
     "shortcut": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/make-shortcut.ps1 && node tools/finish-shortcut.mjs"
   },
   "dependencies": {

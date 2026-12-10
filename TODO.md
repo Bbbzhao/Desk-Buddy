@@ -3,17 +3,21 @@
 记着要做、但还没做的事。做完一条就挪到上面的「已做」里，别让它在这儿长青苔。
 
 ## 已做
-- [x] **「双击起不来了」**（12/09 解决）：三个真凶都在 VBScript 里。
-      ① `data\edge-profile.txt` 用 `WriteLine` 写、读回来 `Trim` 不去 CR/LF，路径尾上多了 `\r\n`，
-      第一次启动成功后**每次**都打不开窗口（用户遇到的就是这个）；
-      ② `WScript.Shell.Run` 对长命令行会静默不启动（返回成功、一个进程都没有）；
-      ③ 隐藏窗口调起的 wscript 弹出看不见的运行时错误框，进程永久卡住，连日志都写不进去（文件被独占）。
-      改法：启动逻辑整体搬进 `tools/DeskBuddyLauncher.cs`（C#，编译成 `DeskBuddy.exe`）——
-      全程写 `data\launcher.log`；用 `EnumWindows` 判「窗口真的出来了」而不是「进程存在」；
-      profile 记不住/开不出窗口就换一个干净的再试，三次不行才退回默认浏览器。
-- [x] **桌面图标空白**（12/09 解决）：这台机器上 Explorer 忽略快捷方式的 IconLocation，
-      只画目标自己的图标。改成 `DeskBuddy.exe`——用系统自带 csc `/win32icon` 把 ico 打进 exe 资源，
-      快捷方式指向它、不带 IconLocation。`npm run launcher` 重建 exe，`npm run shortcut` 重建图标。
+- [x] **「双击起不来了」**（12/10 解决）：先后踩了四层，都记在这儿，免得再走一遍。
+      ① VBScript 层：`data\edge-profile.txt` 用 `WriteLine` 写、`Trim` 不去 CR/LF，profile 路径尾巴上带 `\r\n`，
+      第一次启动成功后**每次**都开不出窗口；`WScript.Shell.Run` 对长命令行会静默不启动（返回 0、没有进程）；
+      隐藏窗口调起的 wscript 弹出看不见的运行时错误框，进程永久卡住，连日志文件都被独占（外面写不进去）。
+      ② 自建 exe 层：改写成 `DeskBuddy.exe` 后，双击被 **SmartScreen** 拦下（「Windows 已保护你的电脑 / 发布者未知」），
+      用户点了「不运行」，于是什么都不会发生。这台机器 `Smart App Control` 是关的，所以是普通 SmartScreen；
+      exe 也没有 MOTW 备用流，纯粹是「新文件、无签名、没有下载量」。
+      ③ 权限层：机器上有一个**管理员权限**的 Edge 实例，普通权限启动会弹「现有实例正在以提升的权限运行」。
+      ④ 结论与最终改法：双击入口换成系统签名的 `powershell.exe` → `scripts\launch.ps1`（不再自建 exe，SmartScreen 无从下手）；
+      脚本里先清掉自己 profile 的 msedge 残留、用 `EnumWindows` 判「窗口真的出来了」、
+      `Start-Process -WindowStyle Normal` 避免继承隐藏状态、
+      窗口建出来是最小化的（快捷方式 WindowStyle=7 会传染，rect 停在 -32000,-32000）就 `ShowWindow(SW_RESTORE)` 主动拉回前台，
+      最后三次换 profile 仍失败才退回默认浏览器。全程写 `data\launcher.log`。
+- [x] **桌面图标**（12/10）：快捷方式指向 `powershell.exe`，图标用快捷方式自己的 `IconLocation = assets\icon-app.ico,0`
+      （`npm run shortcut` 重建）。不再依赖目标 exe 的资源。
 - [x] **应用窗口图标**：`web/index.html` 加了 ico + 64/180 png 三个 favicon（Edge 应用窗口不认 svg）。
 
 - [x] **12 个动作全部 3D 化**（12/08 完成：three.js + Mixamo Xbot，姿势引擎、肌群发光、弹力带、四视角、外描边；

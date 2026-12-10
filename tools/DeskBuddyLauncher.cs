@@ -45,6 +45,17 @@ internal static class Launcher
 
         Log("--- launch " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
 
+        // One launcher at a time: a second one started while the first is still
+        // waiting for its window would fight over the same browser profile.
+        bool firstOne = false;
+        Mutex gate = new Mutex(true, "DeskBuddyLauncherGate", out firstOne);
+        if (!firstOne)
+        {
+            Log("another launcher is already running, nothing to do");
+            return;
+        }
+        GC.KeepAlive(gate);
+
         StartService();
         Thread.Sleep(1200);
 
@@ -148,41 +159,44 @@ internal static class Launcher
                       " --user-data-dir=\"" + profile + "\"";
         bool spawned = false;
 
-        // 1) WMI first: the browser is then parented to WmiPrvSE, so it does not
-        //    inherit whatever job or limits this process is running under.
+        // 1) Shell start first -- that is literally what a double click does, so it
+        //    is the path most likely to behave.  (CreateProcess straight from here
+        //    leaves Edge with no window when this process runs under a restricted
+        //    job; the shell route asks Explorer to do it for us.)
         try
         {
-            using (ManagementClass mc = new ManagementClass("Win32_Process"))
-            {
-                ManagementBaseObject inP = mc.GetMethodParameters("Create");
-                inP["CommandLine"] = "\"" + edge + "\" " + args;
-                ManagementBaseObject outP = mc.InvokeMethod("Create", inP, null);
-                uint rc = Convert.ToUInt32(outP["ReturnValue"]);
-                if (rc == 0)
-                {
-                    spawned = true;
-                    Log("wmi create pid=" + outP["ProcessId"]);
-                }
-                else Log("wmi create rc=" + rc);
-            }
+            Process p = Process.Start(new ProcessStartInfo(edge, args) { UseShellExecute = true });
+            spawned = true;
+            Log("shell start pid=" + (p == null ? -1 : p.Id));
         }
         catch (Exception e)
         {
-            Log("wmi create failed: " + e.GetType().Name + " " + e.Message);
+            Log("shell start failed: " + e.Message);
         }
 
-        // 2) A plain shell start, which is what a double click does.
+        // 2) WMI as the fallback: the browser gets parented to WmiPrvSE instead.
+        //    Some machines block WMI process creation (Defender ASR), hence second.
         if (!spawned)
         {
             try
             {
-                Process p = Process.Start(new ProcessStartInfo(edge, args) { UseShellExecute = true });
-                spawned = true;
-                Log("shell start pid=" + (p == null ? -1 : p.Id));
+                using (ManagementClass mc = new ManagementClass("Win32_Process"))
+                {
+                    ManagementBaseObject inP = mc.GetMethodParameters("Create");
+                    inP["CommandLine"] = "\"" + edge + "\" " + args;
+                    ManagementBaseObject outP = mc.InvokeMethod("Create", inP, null);
+                    uint rc = Convert.ToUInt32(outP["ReturnValue"]);
+                    if (rc == 0)
+                    {
+                        spawned = true;
+                        Log("wmi create pid=" + outP["ProcessId"]);
+                    }
+                    else Log("wmi create rc=" + rc);
+                }
             }
             catch (Exception e)
             {
-                Log("shell start failed: " + e.Message);
+                Log("wmi create failed: " + e.GetType().Name + " " + e.Message);
             }
         }
 

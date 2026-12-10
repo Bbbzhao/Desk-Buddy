@@ -552,13 +552,24 @@ const server = http.createServer(async (req, res) => {
           const psHost = join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
           const launch = join(ROOT, 'scripts', 'launch.ps1');
           const q = (v) => String(v).replace(/'/g, "''");
+          // The icon cannot be read from the project folder: that tree carries a
+          // Low Mandatory Level label and the shell refuses icons from it, which
+          // shows up as the white-page shortcut icon. Keep a copy under
+          // %LOCALAPPDATA%\DeskBuddy (the same place the Edge profile lives) and
+          // point the shortcut at that copy.
+          const { copyFileSync, mkdirSync } = await import('node:fs');
+          const iconDir = join(process.env.LOCALAPPDATA, 'DeskBuddy');
+          mkdirSync(iconDir, { recursive: true });
+          copyFileSync(join(ROOT, 'assets', 'icon-app.ico'), join(iconDir, 'icon-app.ico'));
           const ps = [
             "$ws = New-Object -ComObject WScript.Shell",
             `$l = $ws.CreateShortcut('${q(lnk)}')`,
             `$l.TargetPath = '${q(psHost)}'`,
             `$l.Arguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "${q(launch)}"'`,
             `$l.WorkingDirectory = '${q(ROOT)}'`,
-            `$l.IconLocation = '${q(join(ROOT, 'assets', 'icon-app.ico'))},0'`,
+            // Path only: appending ",0" stores a literal "icon-app.ico,0" path
+            // and the shell falls back to the blank-page icon.
+            `$l.IconLocation = '${q(join(iconDir, 'icon-app.ico'))}'`,
             "$l.WindowStyle = 7",
             '$l.Description = "久坐搭子"',
             '$l.Save()',

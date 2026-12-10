@@ -16,8 +16,9 @@
       `Start-Process -WindowStyle Normal` 避免继承隐藏状态、
       窗口建出来是最小化的（快捷方式 WindowStyle=7 会传染，rect 停在 -32000,-32000）就 `ShowWindow(SW_RESTORE)` 主动拉回前台，
       最后三次换 profile 仍失败才退回默认浏览器。全程写 `data\launcher.log`。
-- [x] **桌面图标**（12/10）：快捷方式指向 `powershell.exe`，图标用快捷方式自己的 `IconLocation = assets\icon-app.ico,0`
-      （`npm run shortcut` 重建）。不再依赖目标 exe 的资源。
+- [x] **桌面图标**（12/10）：快捷方式指向 `powershell.exe`，`IconLocation` = `%LOCALAPPDATA%\DeskBuddy\icon-app.ico`（`npm run shortcut` 重建）。
+      空白页的两个真因：①`IconLocation` 里多写了 `,0`，shell 于是去找名为 `icon-app.ico,0` 的文件；②ico 原本放在项目目录，整个目录带「低完整性」标签，shell 读不到里面的图标（连从别处复制进来的、字节完全相同的快捷方式都会变空白页）。
+      顺手修了 `tools/make-lnk.mjs`（手写 lnk 的调试工具）：文件头三个 FILETIME 各占 8 字节（原来按 4 写，后面的字段全错位），StringData 的计数要把结尾 NUL 算进去并写出来。
 - [x] **应用窗口图标**：`web/index.html` 加了 ico + 64/180 png 三个 favicon（Edge 应用窗口不认 svg）。
 
 - [x] **12 个动作全部 3D 化**（12/08 完成：three.js + Mixamo Xbot，姿势引擎、肌群发光、弹力带、四视角、外描边；

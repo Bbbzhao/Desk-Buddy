@@ -19,7 +19,7 @@
 端口已被占用时，新起的 node 会自己退出——重复双击不会开出第二个（脚本里还有一个互斥锁）。
 
 > 为什么不用自己的 exe：Windows 的 SmartScreen 会拦住「没有下载量、没有签名」的新 exe（「Windows 已保护你的电脑」），而 `powershell.exe` 是系统签名的组件，不会被拦。
-> 快捷方式的图标是 `assets\icon-app.ico`（在「属性 → 更改图标」里设置）；万一显示成 PowerShell 的图标，右键 → 属性 → 更改图标，选这个 ico 即可。
+> 快捷方式的图标用的是 `%LOCALAPPDATA%\DeskBuddy\icon-app.ico`（`npm run shortcut` 会从 `assets\` 复制过去），不是项目里的那一份：整个项目目录带着低完整性标签，shell 拒绝从里面读图标，读不到就画成空白页。
 > 开机自启用的是同一个入口，所以也不会弹任何安全提示。
 
 **开机自启**：设置页最下面那个开关，勾上会在启动文件夹里放一个快捷方式。
@@ -127,7 +127,7 @@ npm run views                   # 正面 / 背面 / 斜角，重生成 assets/sv
 | 卡片弹了但没声音 | 这块没做音效（办公室不适合）。 |
 | 换了屏幕/缩放，卡片位置怪 | 卡片按主屏右下角算的，缩放 100%–200% 都测过 |
 | 页面数字不动了 | 关了窗口重开 `启动.vbs`；数据在 `data/` 里，不会丢 |
-| 桌面图标还是空白/通用图标 | 图标缓存。运行 `powershell -File tools\refresh-shell.ps1`，或右键 → 属性 → 更改图标 → 选 `assets\icon-app.ico` |
+| 桌面图标还是空白/通用图标 | 三种原因，按顺序排：①图标缓存（运行 `powershell -File tools\refresh-shell.ps1`）；②快捷方式的 `IconLocation` 里被写成了 `xxx.ico,0`——逗号后的序号要放在 lnk 头里，路径里带 `,0` 就等于找一个叫 `xxx.ico,0` 的文件；③ico 放在项目目录里（低完整性标签，shell 读不了），要放 `%LOCALAPPDATA%\DeskBuddy\`。重新跑 `npm run shortcut` 一次就都对了 |
 
 ---
 

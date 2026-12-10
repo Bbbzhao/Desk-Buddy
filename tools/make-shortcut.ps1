@@ -20,6 +20,16 @@ if (-not (Test-Path $ps)) { throw "powershell.exe not found at $ps" }
 if (-not (Test-Path $icon)) { throw "icon not found at $icon" }
 if (-not (Test-Path $launch)) { throw "launcher not found at $launch" }
 
+# The shortcut icon must live outside the project folder. Everything under it
+# inherits a "Low Mandatory Level" label (the folder was created by a sandboxed
+# process), and the shell refuses to load an icon from there: the shortcut ends
+# up as the white-page placeholder no matter how the .lnk is written.
+$iconDir = Join-Path $env:LOCALAPPDATA 'DeskBuddy'
+New-Item -ItemType Directory -Force -Path $iconDir | Out-Null
+$iconOut = Join-Path $iconDir 'icon-app.ico'
+Copy-Item $icon $iconOut -Force
+$icon = $iconOut
+
 # The .lnk gets an ASCII name first and is renamed by node afterwards, because
 # WScript.Shell writes the file in the console codepage, not in UTF-8.
 $tmpLnk = Join-Path $desktop 'DeskBuddy.lnk'
@@ -30,7 +40,11 @@ $lnk = $sh.CreateShortcut($tmpLnk)
 $lnk.TargetPath = $ps
 $lnk.Arguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $launch + '"'
 $lnk.WorkingDirectory = $root
-$lnk.IconLocation = $icon + ',0'
+# Pass the path only. Writing "$icon,0" here makes Windows store the icon path
+# with the index glued on, so the shell looks for a file literally called
+# "icon-app.ico,0", fails, and draws the white-page placeholder. The icon index
+# lives in the shortcut header, not in this string.
+$lnk.IconLocation = $icon
 $lnk.WindowStyle = 7          # 7 = minimized: the console never flashes
 $lnk.Description = 'Desk Buddy - stretch band breaks at your desk'
 $lnk.Save()

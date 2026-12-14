@@ -213,7 +213,11 @@ function render() {
 
   const r = route();
   if (r === 'today') app.innerHTML = pageToday();
-  else if (r === 'plan') app.innerHTML = pagePlan();
+  else if (r === 'plan') {
+    // pagePlan is async; render a placeholder then replace when resolved
+    app.innerHTML = topbar() + '<div class="empty">加载中…</div>';
+    pagePlan().then((html) => { if (route() === 'plan') app.innerHTML = html; });
+  }
   else if (r === 'library') app.innerHTML = pageLibrary();
   else if (r === 'board') app.innerHTML = pageBoard();
   else app.innerHTML = pageSettings();

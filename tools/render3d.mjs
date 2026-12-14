@@ -9,9 +9,10 @@ const EDGE = [
   'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
 ].find((p) => existsSync(p));
 
+const ALL_IDS = ['seated-press','seated-row','seated-crunch','seated-fly','straight-pulldown','shoulder-press','lateral-raise','external-rotation','seated-curl','seated-triceps','seated-antirotation','chest-opener','w-pulldown'];
 const EX_IDS = process.argv.slice(2).length
   ? process.argv.slice(2)
-  : ['seated-press', 'seated-row', 'seated-crunch'];
+  : ALL_IDS;
 const VIEWS = ['front', 'quarter', 'side', 'back'];
 const N = 12; // 12 帧一循环，400ms/帧太卡，改成 200ms
 const FRAMES = Array.from({ length: N }, (_, i) => +(i / N).toFixed(4));

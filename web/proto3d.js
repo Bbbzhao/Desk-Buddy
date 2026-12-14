@@ -393,7 +393,7 @@ const EX = {
   'seated-row': {
     name: '坐姿划船', meta: '背阔肌 · 斜方肌 · 肱二头肌',
     primary: ['lats'], secondary: ['traps', 'rear-delts', 'biceps'],
-    band: { type: 'feet' },
+    band: { type: 'back', y: 0.45 },
     from: { ...SEATED },
     to: {
       ...SEATED,
@@ -405,7 +405,7 @@ const EX = {
   'seated-crunch': {
     name: '坐姿卷腹', meta: '腹直肌 · 腹斜肌',
     primary: ['abs'], secondary: ['obliques'],
-    band: { type: 'feet', lift: 0.02 },
+    band: { type: 'back', y: 0.45 },
     from: {
       ...SEATED,
       spine: [V(0, 1, 0.1), V(0, 1, 0.1)],
@@ -439,7 +439,7 @@ const EX = {
   'straight-pulldown': {
     name: '直臂下压', meta: '背阔肌 · 大圆肌 · 肱三头长头',
     primary: ['lats'], secondary: ['triceps'],
-    band: { type: 'feet-side' },
+    band: { type: 'back', y: 0.85 },
     from: {
       ...SEATED,
       upperL: [V(0.35, 0.55, 0.76), V(0.35, 0.55, 0.76)],
@@ -452,31 +452,31 @@ const EX = {
     },
   },
   'shoulder-press': {
-    name: '站姿肩推', meta: '三角肌 · 肱三头肌',
+    name: '坐姿肩推', meta: '三角肌 · 肱三头肌',
     primary: ['front-delts'], secondary: ['triceps', 'traps'],
-    band: { type: 'feet-side' },
+    band: { type: 'back', y: 0.62 },
     from: {
-      ...STAND,
+      ...SEATED,
       upperL: [V(0.55, -0.30, -0.10), V(0.55, -0.30, -0.10)],
       foreL: [V(-0.20, 0.94, 0.12), V(-0.20, 0.94, 0.12)],
     },
     to: {
-      ...STAND,
+      ...SEATED,
       upperL: [V(0.35, 0.90, 0.12), V(0.35, 0.90, 0.12)],
       foreL: [V(0.10, 0.97, 0.05), V(0.10, 0.97, 0.05)],
     },
   },
   'lateral-raise': {
-    name: '站姿侧平举', meta: '三角肌中束',
+    name: '坐姿侧平举', meta: '三角肌中束',
     primary: ['front-delts'], secondary: ['traps'],
-    band: { type: 'feet-side' },
+    band: { type: 'back', y: 0.62 },
     from: {
-      ...STAND,
+      ...SEATED,
       upperL: [V(0.22, -0.95, 0.05), V(0.22, -0.95, 0.05)],
       foreL: [V(0.12, -0.97, 0.10), V(0.12, -0.97, 0.10)],
     },
     to: {
-      ...STAND,
+      ...SEATED,
       upperL: [V(0.94, 0.20, 0.02), V(0.94, 0.20, 0.02)],
       foreL: [V(0.84, 0.44, 0.05), V(0.84, 0.44, 0.05)],
     },
@@ -484,7 +484,7 @@ const EX = {
   'external-rotation': {
     name: '坐姿肩外旋', meta: '冈下肌 · 小圆肌',
     primary: ['rear-delts'], secondary: ['traps'],
-    band: { type: 'feet' },
+    band: { type: 'back', y: 0.45 },
     from: {
       ...SEATED,
       upperL: [V(0.26, -0.95, 0.08), V(0.26, -0.95, 0.08)],
@@ -499,7 +499,7 @@ const EX = {
   'seated-curl': {
     name: '坐姿二头弯举', meta: '肱二头肌 · 肱肌',
     primary: ['biceps'], secondary: ['forearms'],
-    band: { type: 'feet' },
+    band: { type: 'back', y: 0.30 },
     from: {
       ...SEATED,
       upperL: [V(0.30, -0.93, 0.20), V(0.30, -0.93, 0.20)],
@@ -544,7 +544,7 @@ const EX = {
   'chest-opener': {
     name: '开肩伸展', meta: '胸大肌 · 胸小肌 · 三角肌前束',
     primary: ['chest'], secondary: ['front-delts'],
-    band: { type: 'anchor', at: [0.0, 0.98, -0.34] },
+    band: { type: 'back', y: 0.62 },
     from: {
       ...SEATED,
       upperL: [V(0.35, -0.85, -0.38), V(0.35, -0.85, -0.38)],
@@ -554,6 +554,21 @@ const EX = {
       ...SEATED,
       upperL: [V(0.45, -0.35, -0.82), V(0.45, -0.35, -0.82)],
       foreL: [V(0.15, 0.30, -0.94), V(0.15, 0.30, -0.94)],
+    },
+  },
+  'w-pulldown': {
+    name: 'W 下拉', meta: '背阔肌 · 菱形肌 · 三角肌后束',
+    primary: ['lats'], secondary: ['rear-delts', 'biceps'],
+    band: { type: 'back', y: 0.90 },
+    from: {
+      ...SEATED,
+      upperL: [V(0.30, 0.88, -0.10), V(0.30, 0.88, -0.10)],
+      foreL: [V(-0.10, 0.96, 0.08), V(-0.10, 0.96, 0.08)],
+    },
+    to: {
+      ...SEATED,
+      upperL: [V(0.60, -0.40, -0.30), V(0.60, -0.40, -0.30)],
+      foreL: [V(-0.30, 0.70, 0.40), V(-0.30, 0.70, 0.40)],
     },
   },
 };

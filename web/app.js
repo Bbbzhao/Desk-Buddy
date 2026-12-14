@@ -216,7 +216,12 @@ function render() {
   else if (r === 'plan') {
     // pagePlan is async; render a placeholder then replace when resolved
     app.innerHTML = topbar() + '<div class="empty">加载中…</div>';
-    pagePlan().then((html) => { if (route() === 'plan') app.innerHTML = html; });
+    pagePlan().then((html) => {
+      if (route() === 'plan') {
+        app.innerHTML = html;
+        mountSvgs();
+      }
+    });
   }
   else if (r === 'library') app.innerHTML = pageLibrary();
   else if (r === 'board') app.innerHTML = pageBoard();
@@ -381,8 +386,11 @@ async function pagePlan() {
     const list = acts.map((a) => {
       const isCur = a.id === curId;
       return `<button class="swaprow ${isCur ? 'cur' : ''}" data-act="picker-pick" data-id="${a.id}">
-        <span class="swaprow-name">${esc(a.name)}${isCur ? ' (当前)' : ''}</span>
-        <span class="swaprow-meta">${esc(a.groupLabel)}</span>
+        <span class="swaprow-fig" data-svg="${a.id}" data-fix="side"></span>
+        <span class="swaprow-info">
+          <span class="swaprow-name">${esc(a.name)}${isCur ? ' (当前)' : ''}</span>
+          <span class="swaprow-meta">${esc(a.groupLabel)}</span>
+        </span>
       </button>`;
     }).join('');
     const clearBtn = curId ? `<button class="swaprow" data-act="picker-clear"><span class="swaprow-name">清空这个槽位</span></button>` : '';
@@ -796,7 +804,7 @@ app.addEventListener('click', async (ev) => {
   if (act === 'picker-pick' || act === 'picker-clear') {
     if (!planPicker) return;
     const { weekday, slot } = planPicker;
-    const actionId = act === 'picker-clear' ? null : el.dataset.id;
+    const actionId = act === 'picker-clear' ? null : el.closest('[data-id]')?.dataset.id;
     const r = await api('/api/weekplan', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },

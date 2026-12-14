@@ -5,7 +5,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 
 import { ROOT, dateStr, loadState, minutesOf, nowMinutes, saveState } from './lib/store.mjs';
-import { ACTIONS, ACTION_MAP, buildDay, buildWeek } from './lib/plan.mjs';
+import { ACTIONS, ACTION_MAP, buildDay, buildWeek, initWeeklyPlan, presetWeekPlan } from './lib/plan.mjs';
 import {
   badgeCatalog, computeStreak, evaluateBadges, groupHeat, levelOf, totals, xpForSet,
 } from './lib/streak.mjs';
@@ -49,26 +49,61 @@ function inLunch(nm, s) {
 }
 
 
-// ---------------------------------------------------------------- 换动作 / 月历
+// ---------------------------------------------------------------- 自定义编排 / 月历
 
-function handleSwap(body) {
-  const today = dateStr();
-  const day = buildDay(state, today);
-  const idx = Number(body.index);
-  const actionId = String(body.actionId || '');
-  if (!(idx >= 0 && idx < day.actions.length)) return { status: 400, body: { error: 'bad index' } };
-  if (!ACTION_MAP[actionId]) return { status: 400, body: { error: 'unknown action' } };
-  if (day.actions.some((a, i) => a.id === actionId && i !== idx)) {
-    return { status: 400, body: { error: '今天的安排里已经有这个动作了' } };
+/** GET /api/weekplan → { plan: [[actionId|null, ...], ...] (7×N), actionsPerDay } */
+function handleGetWeekPlan() {
+  if (!state.weeklyPlan) {
+    state.weeklyPlan = initWeeklyPlan(state);
+    commit();
   }
-  if (day.actions[idx].setsDone > 0) {
-    return { status: 400, body: { error: '这个动作已经开始了，明天再换吧' } };
-  }
-  state.swaps ||= {};
-  state.swaps[today] ||= {};
-  state.swaps[today][String(idx)] = actionId;
+  return { status: 200, body: { ok: true, plan: state.weeklyPlan, actionsPerDay: state.settings.actionsPerDay } };
+}
+
+/** POST /api/weekplan  body { weekday: 0..6, slot: 0..N-1, actionId: string|null } */
+function handleSetWeekPlan(body) {
+  const wd = Number(body.weekday);
+  const slot = Number(body.slot);
+  const actionId = body.actionId == null ? null : String(body.actionId);
+  const n = state.settings.actionsPerDay;
+  if (!(wd >= 0 && wd < 7)) return { status: 400, body: { error: 'bad weekday' } };
+  if (!(slot >= 0 && slot < n)) return { status: 400, body: { error: 'bad slot' } };
+  if (actionId != null && !ACTION_MAP[actionId]) return { status: 400, body: { error: 'unknown action' } };
+  if (!state.weeklyPlan) state.weeklyPlan = initWeeklyPlan(state);
+  state.weeklyPlan[wd][slot] = actionId;
   commit();
   return { status: 200, body: { ok: true } };
+}
+
+/** POST /api/dayoverride  body { date: 'YYYY-MM-DD', slot: 0..N-1, actionId: string|null } */
+function handleDayOverride(body) {
+  const today = dateStr();
+  const d = String(body.date || '');
+  const slot = Number(body.slot);
+  const actionId = body.actionId == null ? null : String(body.actionId);
+  const n = state.settings.actionsPerDay;
+  if (d !== today) return { status: 400, body: { error: '只能改今天的安排' } };
+  if (!(slot >= 0 && slot < n)) return { status: 400, body: { error: 'bad slot' } };
+  if (actionId != null && !ACTION_MAP[actionId]) return { status: 400, body: { error: 'unknown action' } };
+  state.customPlan ||= {};
+  state.customPlan[today] ||= {};
+  if (actionId == null) {
+    delete state.customPlan[today][String(slot)];
+    if (Object.keys(state.customPlan[today]).length === 0) delete state.customPlan[today];
+  } else {
+    state.customPlan[today][String(slot)] = actionId;
+  }
+  commit();
+  return { status: 200, body: { ok: true } };
+}
+
+/** POST /api/weekplan/preset  body { id: 'fullbody'|'upper'|'pushpull' } */
+function handlePreset(body) {
+  const plan = presetWeekPlan(String(body.id || ''), state.settings);
+  if (!plan) return { status: 400, body: { error: 'unknown preset' } };
+  state.weeklyPlan = plan;
+  commit();
+  return { status: 200, body: { ok: true, plan } };
 }
 
 // 一个月的日历：每天练没练、练到几成
@@ -493,9 +528,23 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, ...Object.values(handleSettings(body)));
     }
 
-    if (path === '/api/swap' && req.method === 'POST') {
+    if (path === '/api/weekplan' && req.method === 'GET') {
+      return sendJson(res, ...Object.values(handleGetWeekPlan()));
+    }
+
+    if (path === '/api/weekplan' && req.method === 'POST') {
       const body = await readBody(req);
-      return sendJson(res, ...Object.values(handleSwap(body)));
+      return sendJson(res, ...Object.values(handleSetWeekPlan(body)));
+    }
+
+    if (path === '/api/dayoverride' && req.method === 'POST') {
+      const body = await readBody(req);
+      return sendJson(res, ...Object.values(handleDayOverride(body)));
+    }
+
+    if (path === '/api/weekplan/preset' && req.method === 'POST') {
+      const body = await readBody(req);
+      return sendJson(res, ...Object.values(handlePreset(body)));
     }
 
     if (path === '/api/holidays/toggle' && req.method === 'POST') {

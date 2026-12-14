@@ -7,9 +7,17 @@ const toastEl = document.getElementById('toast');
 
 const TABS = [
   { id: 'today', label: '今日', icon: '<path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/>' },
+  { id: 'plan', label: '计划', icon: '<path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/>' },
   { id: 'library', label: '动作', icon: '<path d="M4 5.5A2.5 2.5 0 016.5 3H19v16H6.5A2.5 2.5 0 004 21.5z"/><path d="M8 7h7"/>' },
   { id: 'board', label: '看板', icon: '<path d="M5 19V11"/><path d="M11 19V5"/><path d="M17 19v-6"/>' },
   { id: 'settings', label: '设置', icon: '<path d="M5 7h8M17.5 7H19M5 12h2M11.5 12H19M5 17h8M17.5 17H19"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="15" cy="17" r="2.2"/>' },
+];
+
+const WEEKDAY_LABEL = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+const PRESETS = [
+  { id: 'fullbody', label: '全身循环' },
+  { id: 'upper', label: '上肢为主' },
+  { id: 'pushpull', label: '推拉交替' },
 ];
 
 const GROUP_LABEL = {
@@ -20,7 +28,7 @@ let S = null;
 let busy = false;
 let calYm = null;      // 月历当前显示的月份 YYYY-MM
 let calFocus = null;   // 点中的那一天
-let swapSlot = -1;     // 正在换动作的槽位，-1 = 没开
+let planPicker = null; // { weekday, slot } or null
 const calCache = new Map();
 const svgCache = new Map();
 const svg3Cache = new Map();
@@ -205,6 +213,7 @@ function render() {
 
   const r = route();
   if (r === 'today') app.innerHTML = pageToday();
+  else if (r === 'plan') app.innerHTML = pagePlan();
   else if (r === 'library') app.innerHTML = pageLibrary();
   else if (r === 'board') app.innerHTML = pageBoard();
   else app.innerHTML = pageSettings();
@@ -327,28 +336,72 @@ function topbar() {
 
 const WD = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
-function swapSheet(d) {
-  if (swapSlot < 0 || !d || !d.actions[swapSlot]) return '';
-  const cur = d.actions[swapSlot];
-  const used = new Set(d.actions.filter((_, i) => i !== swapSlot).map((a) => a.id));
-  const list = S.actions
-    .filter((a) => !used.has(a.id))
-    .map((a) => `<button class="swaprow ${a.id === cur.id ? 'cur' : ''}" data-act="swap-pick" data-id="${a.id}">
-      <span class="swaprow-name">${esc(a.name)}${a.id === cur.id ? ' (现在这个)' : ''}</span>
-      <span class="swaprow-meta">${esc(a.groupLabel)} · ${a.reps} 个 × ${a.sets} 组</span>
-    </button>`).join('');
-  return `<div class="sheet-wrap">
-    <div class="sheet-scrim" data-act="swap-close"></div>
-    <div class="sheet">
-      <div class="sheet-bar"></div>
-      <div class="sheet-head">
-        <b>换掉「${esc(cur.name)}」</b>
-        <button class="sheet-x" data-act="swap-close">✕</button>
+/** 计划页：7 张日卡 × N 槽位，点击槽位弹选择器 */
+async function pagePlan() {
+  let wp;
+  try {
+    const r = await fetch('/api/weekplan');
+    wp = await r.json();
+  } catch { return topbar() + '<div class="empty">加载失败</div>'; }
+  if (!wp.ok) return topbar() + `<div class="empty">${esc(wp.error || '未知错误')}</div>`;
+  const plan = wp.plan;
+  const n = wp.actionsPerDay;
+  const acts = S.actions;
+  const actMap = Object.fromEntries(acts.map((a) => [a.id, a]));
+
+  const presetBtns = PRESETS.map((p) =>
+    `<button class="preset-btn" data-act="preset" data-id="${p.id}">${esc(p.label)}</button>`
+  ).join('');
+
+  const cards = plan.map((row, wd) => {
+    const slots = row.map((aid, slot) => {
+      const a = aid ? actMap[aid] : null;
+      const label = a ? esc(a.name) : '空';
+      const cls = a ? `plan-slot filled g-${a.group}` : 'plan-slot empty';
+      return `<button class="${cls}" data-act="plan-pick" data-wd="${wd}" data-slot="${slot}">
+        <span class="slot-label">${label}</span>
+        ${a ? `<span class="slot-group">${esc(a.groupLabel)}</span>` : ''}
+      </button>`;
+    }).join('');
+    return `<div class="plan-card">
+      <div class="plan-card-head">${WEEKDAY_LABEL[wd]}</div>
+      <div class="plan-slots">${slots}</div>
+    </div>`;
+  }).join('');
+
+  // 选择器弹窗
+  let picker = '';
+  if (planPicker) {
+    const { weekday, slot } = planPicker;
+    const curId = plan[weekday]?.[slot] ?? null;
+    const list = acts.map((a) => {
+      const isCur = a.id === curId;
+      return `<button class="swaprow ${isCur ? 'cur' : ''}" data-act="picker-pick" data-id="${a.id}">
+        <span class="swaprow-name">${esc(a.name)}${isCur ? ' (当前)' : ''}</span>
+        <span class="swaprow-meta">${esc(a.groupLabel)}</span>
+      </button>`;
+    }).join('');
+    const clearBtn = curId ? `<button class="swaprow" data-act="picker-clear"><span class="swaprow-name">清空这个槽位</span></button>` : '';
+    picker = `<div class="sheet-wrap">
+      <div class="sheet-scrim" data-act="picker-close"></div>
+      <div class="sheet">
+        <div class="sheet-bar"></div>
+        <div class="sheet-head">
+          <b>${WEEKDAY_LABEL[weekday]} · 槽位 ${slot + 1}</b>
+          <button class="sheet-x" data-act="picker-close">✕</button>
+        </div>
+        <div class="sheet-sub">选一个动作放进这个位置。</div>
+        <div class="sheet-list">${clearBtn}${list}</div>
       </div>
-      <div class="sheet-sub">换成库里别的动作，今天的次数和组数不变。</div>
-      <div class="sheet-list">${list}</div>
+    </div>`;
+  }
+
+  return `${topbar()}
+    <div class="page-plan">
+      <div class="plan-presets"><span class="preset-label">一键套用：</span>${presetBtns}</div>
+      <div class="plan-grid">${cards}</div>
     </div>
-  </div>`;
+    ${picker}`;
 }
 
 function pageToday() {
@@ -377,7 +430,7 @@ function pageToday() {
     return `<div class="act" data-detail-open="${a.id}">
       <div class="act-fig" data-svg="${a.id}" data-fix="side"></div>
       <div class="act-main">
-        <div class="act-name">${esc(a.name)} <span class="tag p">${esc(a.groupLabel)}</span>${a.setsDone === 0 ? `<button class="swapbtn" data-act="swap" data-slot="${idx}">换</button>` : ''}</div>
+        <div class="act-name">${esc(a.name)} <span class="tag p">${esc(a.groupLabel)}</span></div>
         <div class="act-muscle">${esc(a.primary.join('、'))} · 每组 ${a.reps} 个 × ${a.sets} 组</div>
         <div class="act-row">
           <div class="dots">${dots}<span class="dot-note">${a.setsDone}/${a.sets} 组</span></div>
@@ -430,8 +483,7 @@ function pageToday() {
   <div style="margin-top:14px">${primary}</div>
   ${subs}
   ${undo}
-  <div class="hint">${allDone ? '明天同一时间见' : (curWave && d.nowMinutes > curWave.minutes ? `第 ${curWave.index} 波 ${curWave.time} 已经到点了，做完点上面` : `下一波 ${curWave ? curWave.time : '—'}，会弹在屏幕右下角`)}</div>
-  ${swapSheet(d)}`;
+  <div class="hint">${allDone ? '明天同一时间见' : (curWave && d.nowMinutes > curWave.minutes ? `第 ${curWave.index} 波 ${curWave.time} 已经到点了，做完点上面` : `下一波 ${curWave ? curWave.time : '—'}，会弹在屏幕右下角`)}</div>`;
 }
 
 function restCard(d) {
@@ -729,24 +781,36 @@ app.addEventListener('click', async (ev) => {
     toast('这波跳过了，剩下的还能补');
     return refresh();
   }
-  if (act === 'swap') {
-    swapSlot = Number(el.dataset.slot);
+  if (act === 'plan-pick') {
+    planPicker = { weekday: Number(el.dataset.wd), slot: Number(el.dataset.slot) };
     return render();
   }
-  if (act === 'swap-close') {
-    swapSlot = -1;
+  if (act === 'picker-close') {
+    planPicker = null;
     return render();
   }
-  if (act === 'swap-pick') {
-    const slot = swapSlot;
-    const r = await api('/api/swap', {
+  if (act === 'picker-pick' || act === 'picker-clear') {
+    if (!planPicker) return;
+    const { weekday, slot } = planPicker;
+    const actionId = act === 'picker-clear' ? null : el.dataset.id;
+    const r = await api('/api/weekplan', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ index: slot, actionId: el.dataset.id }),
+      body: JSON.stringify({ weekday, slot, actionId }),
     });
-    swapSlot = -1;
+    planPicker = null;
     if (r.error) { toast(r.error); return render(); }
-    toast('换好了');
+    toast(actionId ? '已更新' : '已清空');
+    return refresh();
+  }
+  if (act === 'preset') {
+    const r = await api('/api/weekplan/preset', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ id: el.dataset.id }),
+    });
+    if (r.error) { toast(r.error); return render(); }
+    toast('已套用模板');
     return refresh();
   }
   if (act === 'cal-prev' || act === 'cal-next') {

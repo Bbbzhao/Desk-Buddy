@@ -473,3 +473,36 @@ body { display: flex; flex-direction: column; }
 
 .fig3d { width: 100%; height: 100%; object-fit: contain; display: block; }
 .dv-fig .fig3d { width: 100%; height: 100%; }
+
+/* ---- 计划页 ---- */
+.page-plan { padding: 12px 14px 90px; }
+.plan-presets { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.preset-label { font-size: 12px; color: #9AA39C; font-weight: 700; }
+.preset-btn {
+  font-size: 12px; font-weight: 700; color: var(--green-deep);
+  background: var(--green-soft); border: none; border-radius: 10px;
+  padding: 6px 12px; cursor: pointer;
+  box-shadow: 0 2px 0 var(--green);
+}
+.preset-btn:active { transform: translateY(2px); box-shadow: none; }
+.plan-grid { display: flex; flex-direction: column; gap: 10px; }
+.plan-card {
+  background: #fff; border: 2px solid #E9E9E9; border-radius: 16px;
+  padding: 10px 12px;
+}
+.plan-card-head {
+  font-size: 13px; font-weight: 800; color: #3C3C3C; margin-bottom: 8px;
+}
+.plan-slots { display: flex; gap: 6px; }
+.plan-slot {
+  flex: 1; min-height: 52px; border-radius: 12px; border: 2px solid #E9E9E9;
+  background: #FAFBF9; cursor: pointer; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 2px; padding: 6px 4px;
+  transition: border-color .15s, background .15s;
+}
+.plan-slot.empty { border-style: dashed; border-color: #D8D8D8; }
+.plan-slot.empty .slot-label { color: #C0C0C0; font-size: 12px; }
+.plan-slot.filled { border-color: var(--green); background: var(--green-soft); }
+.plan-slot.filled .slot-label { font-size: 12px; font-weight: 700; color: #3C3C3C; text-align: center; line-height: 1.2; }
+.plan-slot.filled .slot-group { font-size: 9.5px; color: #7A9A6A; font-weight: 600; }
+.plan-slot:active { transform: translateY(1px); }
